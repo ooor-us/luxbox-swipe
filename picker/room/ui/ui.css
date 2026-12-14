@@ -1,0 +1,151 @@
+/* f-sun · Sunlit Window home UI (night round 2026-11-16). A jewellery window in daylight: warm cream ink, smoked
+   honey glass, one gold, a glint that runs over the gold on arrival. Layout in 375 x 812 pt, scaled to the stage
+   width by ui.js. Per-box colours arrive as CSS variables on #sun-ui (CONTRACT.md). */
+@font-face { font-family: 'Cormorant Garamond'; src: url('../../shared/ui/fonts/CormorantGaramond.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+
+.lbx-ui { display: none !important; }
+
+#sun-ui { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
+  --sun-ink: #FFF7EA; --sun-ink-2: rgba(255, 246, 232, .93); --sun-gold: #D7B57A; --sun-gold-hi: #FFF0C8;
+  --sun-glass: rgba(40, 26, 14, .38); --sun-glass-edge: rgba(255, 236, 200, .22); --sun-shade: rgba(30, 18, 8, .55);
+  --sun-light: #FFD9A0; --sun-accent: #D7B57A; --sun-swipe: 0;
+  font-family: 'General Sans', -apple-system, system-ui, sans-serif; font-weight: 500; color: var(--sun-ink);
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#sun-ui * { box-sizing: border-box; }
+#sun-ui p, #sun-ui h1 { margin: 0; }
+#sun-ui .su-page { position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; }
+#sun-ui button { all: unset; box-sizing: border-box; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+#sun-ui button:focus-visible { outline: 2px solid var(--sun-gold-hi); outline-offset: 2px; }
+#sun-ui .su-hidden { visibility: hidden; }
+
+/* soft, tinted shades (never a black band): a warm dusk at the top behind the header, and a deeper one under the lower UI */
+#sun-ui .su-shade-top { position: absolute; left: 0; right: 0; top: 0; height: 215px; opacity: .92;
+  background: linear-gradient(180deg, var(--sun-shade) 0%, color-mix(in srgb, var(--sun-shade) 55%, transparent) 45%, transparent 100%); }
+#sun-ui .su-shade-bot { position: absolute; left: 0; right: 0; top: 500px; bottom: -40px; opacity: .85;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--sun-shade) 80%, transparent) 24%, var(--sun-shade) 52%); }
+
+/* contrast (strict check, tools/contrast.mjs): a soft shade behind the name and its subtitle, which sit on the bright floor
+   right under the box */
+#sun-ui .su-name-shade { position: absolute; left: -20px; right: -20px; top: 414px; height: 126px; opacity: 1;
+  background: radial-gradient(ellipse 52% 50% at 50% 56%, var(--sun-shade) 0%, var(--sun-shade) 38%, color-mix(in srgb, var(--sun-shade) 55%, transparent) 60%, transparent 85%); }
+/* glass */
+#sun-ui .su-glass { background: linear-gradient(180deg, color-mix(in srgb, var(--sun-glass) 80%, rgba(255,230,200,.10)), var(--sun-glass));
+  box-shadow: inset 0 0 0 1px var(--sun-glass-edge), inset 0 1px 0 rgba(255, 214, 172, .32), 0 6px 18px rgba(20, 10, 2, .18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+
+/* status bar */
+#sun-ui .su-status { position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0 34px; font-size: 16px; font-weight: 500; letter-spacing: -.2px; }
+#sun-ui .su-status i { display: inline-block; width: 17px; height: 11px; margin-left: 5px; background: var(--sun-ink); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+#sun-ui .su-batt { display: inline-block; width: 25px; height: 12px; margin-left: 6px; border-radius: 3.5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); position: relative; vertical-align: -1px; }
+#sun-ui .su-batt::after { content: ''; position: absolute; inset: 2px; border-radius: 2px; background: var(--sun-ink); }
+
+/* header */
+#sun-ui .su-head { position: absolute; left: 16px; right: 16px; top: 56px; height: 44px; display: flex; align-items: center; gap: 10px; }
+#sun-ui .su-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+#sun-ui .su-ic span { width: 20px; height: 20px; background: var(--sun-ink); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+#sun-ui .su-bal { margin-left: auto; height: 44px; border-radius: 22px; display: flex; align-items: center; gap: 10px; padding: 0 5px 0 16px; font-size: 16px; font-variant-numeric: tabular-nums; }
+#sun-ui .su-plus { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, var(--sun-gold-hi), var(--sun-gold) 55%, color-mix(in srgb, var(--sun-gold) 70%, #5a3b12)); }
+#sun-ui .su-plus span { width: 14px; height: 14px; background: #2A1A08; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+#sun-ui .su-ava { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+#sun-ui .su-ava img { width: 34px; height: 34px; object-fit: contain; }
+
+/* recently acquired */
+#sun-ui .su-recent-t { position: absolute; left: 12px; top: 112px; height: 22px; padding: 0 9px; border-radius: 11px; background: color-mix(in srgb, var(--sun-shade) 85%, transparent); display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sun-ink); text-shadow: 0 0 10px var(--sun-shade), 0 1px 2px rgba(20,10,2,.4); letter-spacing: .1px; }
+#sun-ui .su-recent-t::after { content: ''; width: 8px; height: 8px; background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+#sun-ui .su-recent { position: absolute; left: 0; right: 0; top: 138px; height: 42px; display: flex; gap: 8px; padding: 0 16px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent 97%); mask-image: linear-gradient(90deg, #000 78%, transparent 97%); }
+#sun-ui .su-chip { flex: none; height: 42px; border-radius: 21px; background: var(--sun-shade) !important; box-shadow: inset 0 0 0 40px var(--sun-dim, rgba(12, 6, 2, .14)), inset 0 0 0 1px var(--sun-glass-edge) !important; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 4px; }
+#sun-ui .su-chip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,.08); }
+#sun-ui .su-chip p { margin: 0; line-height: 1.05; }
+#sun-ui .su-chip .a { font-size: 11px; color: var(--sun-ink-2); font-weight: 500; }
+#sun-ui .su-chip .b { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* box name: the hero line; gold glint runs over it when a box arrives */
+#sun-ui .su-name { position: absolute; left: 0; right: 0; top: 432px; height: 48px; text-align: center; }
+#sun-ui .su-name h1 { margin: 0; display: inline-block; position: relative; font: 400 42px/48px 'Cormorant Garamond', 'Times New Roman', serif; letter-spacing: -.6px;
+  text-shadow: 0 1px 2px rgba(20,10,2,.35), 0 0 24px var(--sun-shade); white-space: nowrap; }
+#sun-ui .su-name h1 .gl { position: absolute; inset: 0; pointer-events: none; color: transparent; text-shadow: none;
+  background: linear-gradient(105deg, transparent 0 38%, var(--sun-gold-hi) 47%, #fff 50%, var(--sun-gold-hi) 53%, transparent 62% 100%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0; -webkit-background-clip: text; background-clip: text; opacity: 0; }
+#sun-ui .su-name h1.glint .gl { animation: su-glint 1.15s cubic-bezier(.3,.1,.2,1) .12s both; }
+@keyframes su-glint { 0% { background-position: 130% 0; opacity: 1; } 85% { opacity: 1; } 100% { background-position: -30% 0; opacity: 0; } }
+#sun-ui .su-line { position: absolute; left: 0; right: 0; top: 484px; height: 18px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  font-size: 12.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sun-ink); text-shadow: 0 0 12px var(--sun-shade), 0 1px 2px rgba(20,10,2,.45); }
+#sun-ui .su-line::before, #sun-ui .su-line::after { content: ''; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, var(--sun-gold)); }
+#sun-ui .su-line::after { transform: scaleX(-1); }
+
+/* watch cards */
+#sun-ui .su-cards { position: absolute; left: 0; right: 0; top: 516px; height: 64px; display: flex; gap: 8px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+#sun-ui .su-cards::-webkit-scrollbar { display: none; }
+#sun-ui .su-card { flex: none; width: 172px; height: 64px; border-radius: 18px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; }
+#sun-ui .su-card img { width: 46px; height: 52px; object-fit: contain; }
+#sun-ui .su-card p { margin: 0; }
+#sun-ui .su-card .n { font-size: 12px; line-height: 14px; color: var(--sun-ink-2); font-weight: 400; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#sun-ui .su-card .p { font-size: 15px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+#sun-ui .su-all { flex: none; width: 76px; height: 64px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--sun-ink); }
+#sun-ui .su-all span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, var(--sun-gold-hi), var(--sun-gold)); }
+#sun-ui .su-all span::after { content: ''; width: 9px; height: 9px; background: #2A1A08; transform: rotate(-90deg); -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+
+/* what's inside */
+#sun-ui .su-inside { position: absolute; left: 50%; top: 592px; transform: translateX(-50%); height: 36px; border-radius: 18px; padding: 0 16px; display: flex; align-items: center; gap: 7px; font-size: 14px; }
+#sun-ui .su-inside::before { content: ''; position: absolute; left: -6px; right: -6px; top: -5px; bottom: -5px; }   /* 46 pt tap area */
+#sun-ui .su-inside::after { content: ''; width: 8px; height: 8px; background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+
+/* values */
+#sun-ui .su-values { position: absolute; left: 16px; right: 16px; top: 640px; height: 56px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; align-items: end; text-align: center; }
+#sun-ui .su-values p { margin: 0; }
+#sun-ui .su-values .k { font-size: 12px; color: var(--sun-ink-2); font-weight: 500; letter-spacing: .2px; text-shadow: 0 0 10px var(--sun-shade), 0 1px 2px rgba(20,10,2,.35); }
+#sun-ui .su-values .v { font-size: 17px; margin-top: 3px; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px var(--sun-shade); }
+#sun-ui .su-values .max .v { font-size: 20px; line-height: 24px; letter-spacing: -.5px; color: var(--sun-val, var(--sun-gold-hi));
+  text-shadow: 0 1px 1px rgba(30,15,0,.4), 0 0 18px var(--sun-shade); }
+#sun-ui .su-values .sty .v::after { content: '✦'; font-size: 10px; margin-left: 3px; color: var(--sun-gold); vertical-align: 4px; }
+
+/* swipe to open: smoked glass rail, gold knob, a sunbeam that follows the knob, the price always on the right */
+#sun-ui .su-swipe { position: absolute; left: 16px; right: 16px; top: 712px; height: 64px; border-radius: 32px; pointer-events: auto; touch-action: none; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sun-glass) 70%, transparent), var(--sun-glass));
+  box-shadow: inset 0 0 0 1px var(--sun-glass-edge), inset 0 1px 0 rgba(255,245,225,.18), 0 10px 26px rgba(20,10,2,.28);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25); }
+#sun-ui .su-beam { position: absolute; top: 0; bottom: 0; left: 0; width: calc(56px + (100% - 64px) * var(--sun-swipe)); border-radius: 32px; opacity: calc(.25 + var(--sun-swipe) * .75);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sun-gold) 28%, transparent) 0%, color-mix(in srgb, var(--sun-light) 30%, transparent) 55%, color-mix(in srgb, var(--sun-gold-hi) 60%, transparent) 100%); }
+#sun-ui .su-shine { position: absolute; top: 10px; bottom: 10px; width: 26px; left: -30px; opacity: .38; transform: skewX(-18deg); filter: blur(3px);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sun-gold-hi) 55%, transparent), transparent); animation: su-shine 4.8s ease-in-out 1.4s infinite; }
+@keyframes su-shine { 0%, 62% { transform: translateX(0); } 100% { transform: translateX(480px); } }
+#sun-ui .su-swipe.drag .su-shine, #sun-ui .su-swipe.done .su-shine { animation: none; opacity: 0; }
+#sun-ui .su-lbl { position: absolute; left: 72px; right: 96px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 16px; letter-spacing: .1px; opacity: max(0, calc(1 - var(--sun-swipe) * 2.9)); }
+#sun-ui .su-price { position: absolute; right: 22px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 22px; font-weight: 500; letter-spacing: -.2px; text-shadow: 0 0 10px var(--sun-shade); font-variant-numeric: tabular-nums; color: var(--sun-ink); }
+#sun-ui .su-price { opacity: calc(1 - max(0, var(--sun-swipe) - 0.50) * 6); }
+#sun-ui .su-price.out { opacity: 0; }
+#sun-ui .su-price2 { position: absolute; left: 24px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 22px; font-weight: 500; letter-spacing: -.2px; font-variant-numeric: tabular-nums;
+  color: var(--sun-ink); text-shadow: 0 0 10px var(--sun-shade); opacity: calc(min(1, max(0, var(--sun-swipe) - 0.45) * 6)); pointer-events: none; }
+#sun-ui .su-knob { position: absolute; left: 6px; top: 6px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; will-change: transform;
+  background: radial-gradient(circle at 34% 28%, #fff 0, var(--sun-gold-hi) 18%, var(--sun-gold) 58%, color-mix(in srgb, var(--sun-gold) 62%, #4a2e0c) 100%);
+  box-shadow: 0 4px 14px rgba(40,20,0,.38), inset 0 -2px 4px rgba(80,45,5,.35), 0 0 calc(var(--sun-swipe) * 26px) color-mix(in srgb, var(--sun-gold-hi) 80%, transparent); }
+#sun-ui .su-knob::after { content: ''; width: 24px; height: 16px; background: #2A1A08; -webkit-mask: var(--chev2) center / contain no-repeat; mask: var(--chev2) center / contain no-repeat; }
+#sun-ui .su-swipe.done .su-lbl { opacity: 0; }
+#sun-ui .su-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(60% 50% at 50% 92%, rgba(255,240,205,.55), transparent 70%); }
+#sun-ui .su-flash.on { animation: su-flash .9s ease-out both; }
+@keyframes su-flash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+
+#sun-ui .su-home { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--sun-ink); opacity: .9; }
+
+/* crossfades on box change (r3): ghost of the old text out and up, the new text in from below, at the same time */
+#sun-ui .su-ghost { position: absolute !important; pointer-events: none; transition: opacity .08s ease-in, transform .14s cubic-bezier(.2,.8,.2,1); }
+#sun-ui .su-ghost.go { opacity: 0 !important; transform: translateY(-8px); }
+#sun-ui .su-line.su-ghost { left: 0; right: 0; }
+#sun-ui .su-name.su-ghost { left: 0; right: 0; }
+#sun-ui .su-in { animation: su-in .18s cubic-bezier(.2,.8,.2,1) .1s both; }   /* r6: the old text is gone before the new arrives */
+@keyframes su-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#sun-ui .su-fade { transition: opacity .16s ease, transform .22s cubic-bezier(.2,.8,.2,1); }
+#sun-ui .su-fade.out { opacity: 0; transform: translateY(9px); }
+#sun-ui .su-inside.su-fade.out { transform: translateX(-50%) translateY(9px); }
+
+@media (prefers-reduced-motion: reduce) {
+  #sun-ui .su-shine { animation: none; opacity: 0; }
+  #sun-ui .su-name h1.glint .gl { animation: none; }
+}
+
+/* contrast checks: hide('text') keeps glass and shades, hides glyphs (and their shadows, so the check is strict) */
+#sun-ui .su-notext [data-region], #sun-ui .su-notext [data-region] * { color: transparent !important; text-shadow: none !important; }
+#sun-ui .su-notext .su-name .gl { display: none; }

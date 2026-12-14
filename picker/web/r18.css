@@ -1,0 +1,407 @@
+/* web-home round 18 (web/r18.js): the box picker, the quieter watch sections and the box without a focus frame, each
+   behind its own parameter (body.r18p / .r18q / .r18f); B3 without them is unchanged. */
+
+/* ---- 3: no frame around the box ---------------------------------------------------------------------------------- */
+.r18f .hit, .r18f .hit:focus, .r18f .hit:focus-visible, .r18f .peek:focus, .r18f .peek:focus-visible { outline: none !important; box-shadow: none !important; }
+.r18f .hit { cursor: pointer; }
+.r18f .hit:active { cursor: grabbing; }
+/* a focus ring only after a real keyboard move (r18k: Tab, arrows, Enter, Space; never a shortcut) */
+.r18f:not(.r18k) :focus-visible { outline: none !important; }
+/* the keyboard sign on the box: a soft floor glow in the room's colour, under the box */
+.r18-glow { position: absolute; z-index: 2; pointer-events: none; border-radius: 50%; opacity: 0; transform: scale(.9);
+  background: radial-gradient(closest-side, rgba(var(--acc-rgb), .8), rgba(var(--acc-rgb), .32) 55%, transparent);
+  mix-blend-mode: screen; filter: blur(4px); transition: opacity .28s cubic-bezier(.2,.8,.2,1), transform .28s cubic-bezier(.2,.8,.2,1); }
+.r18-glow.on { opacity: 1; transform: none; }
+
+/* ---- 2: quieter "In this box" and the header's recent hits --------------------------------------------------------- */
+.r18q .hits, .r18q .sheet { opacity: var(--r18dim, .68); transition: opacity .3s cubic-bezier(.2,.8,.2,1), transform .42s cubic-bezier(.2,.8,.2,1); }
+.r18q .hits:hover, .r18q .hits:focus-within, .r18q .sheet.r18o { opacity: 1; }
+.r18q .sheet { position: relative; transform: translateY(var(--r18lift, 0px)); }
+.r18q .sheet.r18o { z-index: 6; }
+.r18q .sheet::before { content: ''; position: absolute; inset: -6px 8% -14px; border-radius: 28px; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(10,8,10,.62), rgba(10,8,10,.34) 60%, transparent 78%); transition: opacity .3s; }
+.r18q .sheet.r18o::before { opacity: 1; }
+.r18q .sheet > * { position: relative; }
+.r18q .tabs button { font-size: 20px; padding-bottom: 6px; }
+.r18q .sheet .more { display: none; }
+.r18q .sheet.r18o .more { display: inline-flex; align-items: center; gap: 4px; position: absolute; right: max(28px, calc(50% - 560px)); bottom: 8px; font: 500 13px/1 var(--sans); color: var(--cream); }
+.r18q .sh { position: relative; }
+/* compact: small pictures, no text; open: the full cards, each fold opening on the same curve as the lift */
+.r18q .card { flex-basis: 64px; padding: 6px; border-radius: 14px; transition: flex-basis .42s cubic-bezier(.2,.8,.2,1), padding .42s cubic-bezier(.2,.8,.2,1), border-radius .42s, transform .2s, box-shadow .2s; }
+.r18q .card img { height: 48px; margin: 0; transition: height .42s cubic-bezier(.2,.8,.2,1), margin .42s cubic-bezier(.2,.8,.2,1); }
+.r18q .cards { gap: 8px; margin-top: 8px; }
+.r18-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s cubic-bezier(.2,.8,.2,1), opacity .3s; opacity: 0; }
+.r18-fold > div { min-height: 0; overflow: hidden; }
+.r18q .sheet.r18o .card { flex-basis: 166px; padding: 12px; border-radius: 16px; }
+.r18q .sheet.r18o .card img { height: 84px; margin: 6px 0 8px; }
+.r18q .sheet.r18o .r18-fold { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .42s cubic-bezier(.2,.8,.2,1), opacity .3s .1s; }
+.r18m .sheet, .r18m .sheet * { transition: none !important; }
+@media (max-width: 760px) {
+  .r18q .card { flex-basis: 58px; } .r18q .card img { height: 44px; }
+  .r18q .sheet.r18o .card { flex-basis: 136px; } .r18q .sheet.r18o .card img { height: 70px; }
+  .r18q .sheet.r18o .more { right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .r18q .card, .r18q .card img, .r18-fold, .r18q .sheet { transition: none !important; } }
+
+/* ---- 1: the box picker ------------------------------------------------------------------------------------------- */
+.r18p .l-tabs .row { display: none; }
+.pk-btn { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px 0 10px; border-radius: 17px; white-space: nowrap;
+  background: rgba(16,12,14,.56); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: 500 13px/1 var(--sans); color: rgba(255,255,255,.86); transition: background-color .15s, box-shadow .15s, color .15s; }
+.pk-btn:hover, .pk-btn[aria-expanded="true"] { background: rgba(16,12,14,.72); color: #fff; box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .55); }
+.pk-btn:active { transform: scale(.97); }
+.pk-sw { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c, #888); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.pk-t b { font-weight: 500; color: #fff; } .pk-dt, .pk-n { color: rgba(255,255,255,.62); }
+.pk-n { font-variant-numeric: tabular-nums; }
+.l-tabs .pk-btn { margin: 0 auto; }
+
+.pk-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(6,4,6,.38); opacity: 0; transition: opacity .24s; }
+.pk-scrim.on { opacity: 1; }
+.pk-fan { position: fixed; inset: 0; z-index: 41; pointer-events: none; --pz: 1; }
+.pk-bg { position: absolute; pointer-events: auto; opacity: 0; transform: scale(.96); transform-origin: 50% 0;
+  background: rgba(16,12,14,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.10), 0 24px 60px rgba(0,0,0,.4);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: opacity .22s, transform .3s cubic-bezier(.2,.8,.2,1); }
+.pk-fan.on .pk-bg { opacity: 1; transform: none; }
+.pk-fan[data-m="sheet"] .pk-bg { transform: translateY(40px); }
+.pk-o { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: calc(5px * var(--pz));
+  width: calc(80px * var(--pz)); padding: calc(6px * var(--pz)) 0; border-radius: calc(16px * var(--pz));
+  transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)) scale(.5); opacity: 0;
+  transition: transform .34s cubic-bezier(.2,.8,.2,1) var(--d), opacity .2s var(--d), background-color .15s; }
+.pk-fan.on .pk-o { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)); opacity: 1; }
+.pk-o:hover, .pk-o.hot { background: rgba(255,255,255,.08); }
+.pk-o.hot .pk-gem, .pk-o:hover .pk-gem { transform: scale(1.1); }
+.pk-gem { width: calc(30px * var(--pz)); height: calc(30px * var(--pz)); border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 46%), radial-gradient(circle at 60% 75%, rgba(0,0,0,.28), transparent 60%), var(--c);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 4px 12px rgba(0,0,0,.4); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.pk-o.cur .pk-gem { box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 0 0 2px rgba(16,12,14,.9), 0 0 0 3.5px var(--cream), 0 4px 12px rgba(0,0,0,.4); }
+.pk-nm { font: 500 calc(12.5px * var(--pz))/1 var(--sans); color: #fff; }
+.pk-pr { font: 500 calc(11.5px * var(--pz))/1 var(--sans); color: rgba(231,207,149,.9); }
+.pk-o:focus-visible { outline: 2px solid var(--cream); outline-offset: 0; }
+.pk-fan[data-m="sheet"] .pk-o { width: 96px; gap: 6px; }
+.pk-fan[data-m="sheet"] .pk-gem { width: 34px; height: 34px; }
+.pk-fan[data-m="sheet"] .pk-nm { font-size: 14px; } .pk-fan[data-m="sheet"] .pk-pr { font-size: 13px; }
+.pk-sheet-h { display: none; }
+@media (max-width: 760px) { .pk-btn { height: 40px; border-radius: 20px; font-size: 14px; padding: 0 14px 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .pk-o, .pk-bg, .pk-scrim { transition: none !important; } }
+
+/* ---- round 18, critic 1 -------------------------------------------------------------------------------------------- */
+/* the watch row grows above its own section: the section's paint containment (content-visibility) would cut it */
+.r18q .below { content-visibility: visible; contain: none; }
+/* the fan: the page behind a little deeper; names and prices larger and firmer */
+.pk-scrim { background: rgba(6,4,6,.56); }
+.pk-nm { font-size: calc(13.5px * var(--pz)); font-weight: 600; }
+.pk-pr { font-size: calc(12.5px * var(--pz)); font-weight: 600; }
+.pk-fan[data-m="line"] .pk-o { width: calc(86px * var(--pz)); }
+.pk-o.cur { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(231,207,149,.55); }
+/* the keyboard sign about a third stronger */
+.r18-glow { background: radial-gradient(closest-side, rgba(var(--acc-rgb), .95), rgba(var(--acc-rgb), .42) 55%, transparent); }
+.r18-glow.on { opacity: 1; }
+/* critic 2 (own look): the open row needs a solid ground where it grows over the Open area */
+.r18q .sheet::before { inset: -18px 0 -14px; border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, rgba(12,9,12,0), rgba(12,9,12,.9) 34px, rgba(12,9,12,.94)); }
+@media (min-width: 761px) { .r18q .sheet::before { inset: -18px max(0px, calc(50% - 760px)) -14px; border-radius: 28px; } }
+
+/* ---- round 18, critic 2 -------------------------------------------------------------------------------------------- */
+.pk-ic { display: inline-flex; grid-template-columns: none; gap: 0; margin-left: 4px; opacity: .75; }
+.pk-sh { display: none; position: fixed; left: 0; right: 0; z-index: 1; pointer-events: none; text-align: center; color: rgba(245,236,214,.86);
+  font: 600 13px/1 var(--sans, system-ui); letter-spacing: .02em; padding-top: 10px; opacity: 0; transition: opacity .2s; }
+.pk-sh i { display: block; width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.28); margin: 0 auto 12px; }
+.pk-fan[data-m="sheet"] .pk-sh { display: block; }
+.pk-fan.on .pk-sh { opacity: 1; }
+@media (max-width: 760px) { .pk-scrim { background: rgba(6,4,6,.68); } }
+/* the other tab readable */
+.r18q .tabs button:not([aria-selected="true"]) { color: rgba(245,236,214,.62); }
+/* the keyboard sign: firmer on dark or busy floors */
+.r18-glow { background: radial-gradient(closest-side, rgba(var(--acc-rgb), 1), rgba(var(--acc-rgb), .55) 52%, transparent); filter: brightness(1.25) saturate(1.1); }
+/* ---- round 18, critic 3 -------------------------------------------------------------------------------------------- */
+/* the phone sheet: a solid, taller head (title on its own ground, clear of the risk toggle) */
+.pk-fan[data-m="sheet"] .pk-bg { background: rgba(18,14,17,.985); box-shadow: 0 -1px 0 rgba(255,255,255,.08), 0 -18px 40px rgba(0,0,0,.45); }
+.pk-sh { padding-top: 12px; }
+/* the current box: a firmer ring */
+.pk-o.cur { background: rgba(255,255,255,.09); box-shadow: inset 0 0 0 1.5px rgba(231,207,149,.9); }
+/* desktop: the open row fades into the floor rather than a hard top edge */
+@media (min-width: 761px) { .r18q .sheet::before { inset: -46px max(0px, calc(50% - 780px)) -14px; border-radius: 40px;
+  background: linear-gradient(180deg, rgba(12,9,12,0), rgba(12,9,12,.55) 34px, rgba(12,9,12,.9) 70px, rgba(12,9,12,.94)); } }
+/* the keyboard sign: a thin warm line under it too, for light floors */
+.r18-glow::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 30%; height: 2px; border-radius: 1px; background: linear-gradient(90deg, transparent, rgba(255,226,170,.85), transparent); }
+
+/* ---- round 18, master review ---------------------------------------------------------------------------------------- */
+/* the closed button grows with the layout (--pks from the Open button's height) and reads as a control */
+.pk-btn { height: calc(34px * var(--pks, 1)); padding: 0 calc(12px * var(--pks, 1)) 0 calc(10px * var(--pks, 1)); border-radius: calc(17px * var(--pks, 1));
+  gap: calc(9px * var(--pks, 1)); font-size: calc(13px * var(--pks, 1)); background: rgba(16,12,14,.64); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: rgba(255,255,255,.94); }
+.pk-btn .pk-sw { width: calc(12px * var(--pks, 1)); height: calc(12px * var(--pks, 1)); }
+.pk-btn .pk-ic svg { width: calc(10px * var(--pks, 1)); height: calc(6px * var(--pks, 1)); }
+.pk-btn .pk-dt, .pk-btn .pk-n { color: rgba(255,255,255,.74); }
+/* a short phone: five columns */
+.pk-fan[data-m="sheet"][data-c="5"] .pk-o { width: 66px; gap: 4px; }
+.pk-fan[data-m="sheet"][data-c="5"] .pk-gem { width: 28px; height: 28px; }
+.pk-fan[data-m="sheet"][data-c="5"] .pk-nm { font-size: 12.5px; } .pk-fan[data-m="sheet"][data-c="5"] .pk-pr { font-size: 12px; }
+
+/* ---- round 18, combined pass --------------------------------------------------------------------------------------- */
+@media (max-width: 760px) {   /* r18 combined (critic: the open phone row cut the prices at the screen's bottom edge): a shorter card */
+  .r18q .sheet.r18o .card { padding: 9px 10px; } .r18q .sheet.r18o .card img { height: 52px; margin: 3px 0 5px; }
+}
+/* master (the team, live): the open row's growth is taken back below it (margin), so the page keeps its height and never scrolls */
+.r18q .sheet { margin-bottom: var(--r18grow, 0px); transition: opacity .3s cubic-bezier(.2,.8,.2,1), transform .42s cubic-bezier(.2,.8,.2,1), margin-bottom .42s cubic-bezier(.2,.8,.2,1); }
+/* master (perf): no backdrop blur over the 3D room (it is re-blurred every frame the room draws); a little more body instead */
+.pk-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16,12,14,.68); }
+.pk-bg { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16,12,14,.95); }   /* critic: at .86 the closed pill ghosted through the open line panel */
+.r18 .l-edge::before { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* the side fades: a 5 px blur under a dark fade, invisible, re-blurred every frame */
+/* critic: without the blur the closed pill ghosted through the open line panel; it steps out while the panel is open */
+.pk-btn { transition: background-color .15s, box-shadow .15s, color .15s, opacity .18s; }
+body.pk-open:has(.pk-fan[data-m="line"]) .pk-btn { opacity: 0; }
+
+/* ==== round 19 (7 Dec, ?r18=1 only: body.r19) ========================================================================= */
+/* 1: the first screen is exactly the window, and "In this box" floats over the scene, out of the page flow (r18.js moves
+   it into the hero, anchored to its bottom): opening grows it upward only, nothing below moves, the page never scrolls.
+   The hero clips instead of hiding its overflow, so a focus inside it can never scroll it on its own. */
+html:has(body.r19) { overflow-anchor: none; }
+.r19 .hero { min-height: 0; overflow: clip; }
+.r19 .below { margin-top: 0 !important; }
+.r18q .sheet.r18float { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; margin: 0; zoom: var(--z); padding: 14px 28px 22px;
+  transform: translateY(calc(var(--r19drop, 0px) - var(--r19up, 0px)));
+  background: linear-gradient(180deg, rgba(12,9,11,0) 0, rgba(12,9,11,calc(.55 * var(--sha, 1))) 70px, rgba(12,9,11,calc(.7 * var(--sha, 1))) 100%);
+  transition: opacity .3s cubic-bezier(.2,.8,.2,1), transform .42s cubic-bezier(.2,.8,.2,1); }
+@media (max-width: 760px) { .r18q .sheet.r18float { padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px)); } }
+
+/* 3: more air in the centre stack (layouts.js pays for it from the free space, --r19k gives way before the box would) */
+.L-b.r19 #cta { margin-top: calc(14px + 10px * var(--r19k, 1)); }
+.r19 .l-vals { margin-top: calc(12px + 4px * var(--r19k, 1)); }
+
+/* 12 (Santi: the desktop UI felt like a phone app made big, "for old people"): a refined website scale on laptops and
+   desktops, a little more on a 27" 2560 and a 5K, never more; the box keeps its own size (layouts.js ZB). Phones stay
+   touch-sized. Open stays the clear first action: the largest, brightest control. */
+@media (min-width: 761px) { .L.r19 { --z: .9; --toph: 72px; } }
+@media (min-width: 2200px) and (min-height: 1300px) { .L.r19 { --z: 1.06; } }
+@media (min-width: 3400px) and (min-height: 1900px) { .L.r19 { --z: 1.4; } }
+@media (min-width: 761px) {
+  .L-b.r19 #cta { width: 372px; height: 62px; } .L-b.r19 #cta > .cta { height: 62px; } .L-b.r19 #panel .cta .cta-knob { top: 8px; }
+  .L-b.r19 .o-lab .l1, .L-b.r19 .o-done { font-size: 18px; }
+  .L-b.r19 .seg { width: 232px; height: 36px; } .L-b.r19 .seg button { font-size: 14.5px; }
+  .r19 .pk-btn { font-size: calc(14.5px * var(--pks, 1)); }
+  .r19 .l-vals { font-size: 14.5px; } .L-bt.r19 .l-vals b { font-size: 16.5px; } .L-bt.r19 .l-vals .lnk { font-size: 14px; }
+  .L-bt.r19 .chip i { font-size: 13.5px; } .r19 .chip b { font-size: 15px; }
+}
+
+/* 9 (Lazar: more prominent): the banner in the brand's gold with near-black text; a soft brushed light, a fine light
+   edge on top and a dark one below, so it reads as a crafted band, not a sticker */
+.r19 .l-strip { color: #21180C;
+  background: linear-gradient(180deg, rgba(255,250,232,.20), rgba(255,250,232,0) 46%, rgba(70,44,10,.10)),
+    linear-gradient(90deg, #C59F5C 0%, #DDBE7F 20%, #E9D29E 50%, #DDBE7F 80%, #C59F5C 100%);
+  box-shadow: inset 0 1px 0 rgba(255,248,226,.55), inset 0 -1px 0 rgba(84,58,20,.55), 0 1px 0 rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.18); }
+.r19 .l-strip p { color: #2A1F10; } .r19 .l-strip b { color: #120C05; font-weight: 600; }
+.L-bt.r19 .l-strip .tag { color: #1A130A; background: rgba(255,250,236,.22); box-shadow: inset 0 0 0 1px rgba(33,24,12,.5); }
+.L-bt.r19 .l-strip .u { color: #120C05; font-weight: 600;
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat, linear-gradient(rgba(33,24,12,.45), rgba(33,24,12,.45)) 0 100% / 100% 1px no-repeat; }
+@media (hover: hover) and (pointer: fine) { .L-bt.r19 .l-strip .u:hover { background-position: 0 100%, 0 100%; background-size: 100% 1px, 100% 1px; } }
+.r19 .l-strip .x { color: rgba(33,24,12,.78); } .r19 .l-strip .x:hover { background: rgba(33,24,12,.1); color: #120C05; }
+.L-bt.r19 .l-strip :focus-visible { outline-color: #120C05; }
+
+/* 10: closing the banner settles the top bar and the box button up on one curve; the scene is never re-fitted */
+.r19 .l-strip { transition: opacity .3s cubic-bezier(.4,0,1,1), transform .36s cubic-bezier(.22,1,.36,1); }
+.r19 .top, .r19 .l-tabs { transition: top .42s cubic-bezier(.22,1,.36,1); }
+.r19.r19-nostrip .top { top: 0; }
+.r19.r19-nostrip .l-tabs { top: calc(var(--toph) + 4px); }
+@media (max-width: 760px) { .r19.r19-nostrip .l-tabs { top: calc(var(--toph) + 2px); } }
+@media (prefers-reduced-motion: reduce) { .r19 .top, .r19 .l-tabs, .r19 .l-strip { transition: none; } }
+
+/* 13: the recent pulls arrive one at a time (r18.js); the new one wears a fine gold ring for a moment */
+.r19pulls .ticker { position: relative; overflow: visible; }
+.r19pulls .chip { transition: box-shadow 1.4s cubic-bezier(.4,0,.2,1); }
+.r19pulls .chip.r19new { box-shadow: inset 0 0 0 1px rgba(233,210,158,.9), 0 0 16px rgba(233,210,158,.3); transition-duration: .3s; }
+/* the open row on a short window rises over Open: its ground is solid before the tabs (Open ghosted through at .55) */
+@media (min-width: 761px) { .r18q .sheet.r18float::before { inset: -32px max(0px, calc(50% - 780px)) -14px;
+  background: linear-gradient(180deg, rgba(12,9,12,0), rgba(12,9,12,.9) 22px, rgba(12,9,12,.985) 34px, rgba(12,9,12,.985)); } }   /* critic r19-1: Open ghosted at .96; a shorter, solid fade (no halo over the switch) */
+
+/* 1 (master: the row must come back every time, on a busy machine too): two fixed layers (r18.js). .r19full is the open
+   row, laid out once in its open form; .r19mini, a still copy of the compact row, is what rests on the floor. Opening
+   and closing only crossfade and slide them: opacity and transform on their own layers, driven by time on the
+   compositor, nothing re-lays out, no script step per frame and no transitionend. The mouse is followed by :hover with
+   a 0.18 s close delay (transition-delay); keyboard focus and a tap set .r18o. The sheet itself takes no pointer: only
+   the layer that shows does. */
+.r18q .sheet.r19L { padding: 0; background: none; opacity: 1; pointer-events: none; }
+.r19L > .r19full, .r19L > .r19mini { padding: 14px 28px 22px; }
+@media (max-width: 760px) { .r19L > .r19full, .r19L > .r19mini { padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px)); } }
+.r19L > .r19mini { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; will-change: opacity;
+  background: linear-gradient(180deg, rgba(12,9,11,0) 0, rgba(12,9,11,calc(.55 * var(--sha, 1))) 70px, rgba(12,9,11,calc(.7 * var(--sha, 1))) 100%);
+  opacity: var(--r18dim, .68); transition: opacity .2s linear .18s; }
+.r19L > .r19full { pointer-events: none; opacity: 0; transform: translate3d(0, 14px, 0); will-change: opacity, transform;
+  transition: opacity .22s cubic-bezier(.4,0,1,1) .18s, transform .3s cubic-bezier(.4,0,1,1) .18s; }
+.r19L::before { transition: opacity .22s linear .18s; will-change: opacity; }
+.r19L.r18o > .r19full { pointer-events: auto; opacity: 1; transform: none; transition: opacity .26s cubic-bezier(.2,.8,.2,1), transform .42s cubic-bezier(.2,.8,.2,1); }
+.r19L.r18o > .r19mini { opacity: 0; transition: opacity .16s linear; }
+.r19L.r18o::before { opacity: 1; transition: opacity .26s linear; }
+@media (hover: hover) {
+  .r19L:hover > .r19full { pointer-events: auto; opacity: 1; transform: none; transition: opacity .26s cubic-bezier(.2,.8,.2,1), transform .42s cubic-bezier(.2,.8,.2,1); }
+  .r19L:hover > .r19mini { opacity: 0; transition: opacity .16s linear; }
+  .r19L:hover::before { opacity: 1; transition: opacity .26s linear; }
+}
+/* the open layer keeps its open form (no size transitions); the still copy keeps the compact one */
+.r18q .r19L .r19full .card { flex-basis: 166px; padding: 12px; border-radius: 16px; transition: transform .2s, box-shadow .2s; }
+.r18q .r19L .r19full .card img { height: 84px; margin: 6px 0 8px; transition: none; }
+.r18q .r19L .r19full .r18-fold { grid-template-rows: 1fr; opacity: 1; transition: none; }
+.r18q .sheet .r19full .more { display: inline-flex; align-items: center; gap: 4px; position: absolute; right: max(28px, calc(50% - 560px)); bottom: 8px; font: 500 13px/1 var(--sans); color: var(--cream); }
+.r18q .sheet .r19mini .more { display: none; }
+.r18q .r19L .r19mini .card { flex-basis: 64px; padding: 6px; border-radius: 14px; transition: none; }
+.r18q .r19L .r19mini .card img { height: 48px; margin: 0; transition: none; }
+.r18q .r19L .r19mini .r18-fold { grid-template-rows: 0fr; opacity: 0; transition: none; }
+@media (max-width: 760px) {
+  .r18q .r19L .r19full .card { flex-basis: 136px; padding: 9px 10px; } .r18q .r19L .r19full .card img { height: 52px; margin: 3px 0 5px; }
+  .r18q .sheet .r19full .more { right: 14px; }
+  .r18q .r19L .r19mini .card { flex-basis: 58px; } .r18q .r19L .r19mini .card img { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .r19L > .r19full, .r19L > .r19mini, .r19L::before { transition: none !important; } }
+
+/* ---- round 19, critic 1 ------------------------------------------------------------------------------------------ */
+/* Open a step larger on desktop (it competed with the box name at 1920), a little more air under it before the Win line */
+@media (min-width: 761px) { .L-b.r19 #cta { width: 400px; height: 66px; } .L-b.r19 #cta > .cta { height: 66px; } .L-b.r19 .o-lab .l1, .L-b.r19 .o-done { font-size: 19px; } }
+.r19 .l-vals { margin-top: calc(18px + 4px * var(--r19k, 1)); }
+/* the banner: a filled tag and a crisper edge */
+.L-bt.r19 .l-strip .tag { color: #E9D29E; background: #17110A; box-shadow: none; }
+.r19 .l-strip { box-shadow: inset 0 1px 0 rgba(255,250,232,.75), inset 0 -1px 0 rgba(60,40,12,.75), 0 1px 0 rgba(0,0,0,.45), 0 6px 18px rgba(0,0,0,.18); }
+/* the new pull's ring: visible, then a long fade */
+.r19pulls .chip { transition: box-shadow 1.6s cubic-bezier(.4,0,.2,1); }
+.r19pulls .chip.r19new { box-shadow: inset 0 0 0 1px rgba(214,180,110,.85), 0 0 14px rgba(214,180,110,.35); transition-duration: .3s; }
+/* phone: the row sits under the Win line (lifted by --r19up); its ground continues to the screen's bottom edge */
+.r19L > .r19mini::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--r19up, 0px); background: rgba(12,9,11,calc(.7 * var(--sha, 1))); }
+
+/* ---- round 19, critic 2 ------------------------------------------------------------------------------------------ */
+@media (min-width: 761px) { .L-b.r19 #cta { width: 420px; height: 68px; } .L-b.r19 #cta > .cta { height: 68px; } }
+/* what the open row would cut across (Open, the Win line; r18.js marks it) steps out while the row is open (filter, since the entrance animation holds opacity), on the
+   same delay as the row, so nothing is ever half covered */
+.r19 #hero .l-vals[data-r19cov] { transition: filter .2s linear .18s; }
+.btn-2.r19 #cta[data-r19cov] { transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, filter .2s linear .18s; }
+.r19:has(.r19L.r18o) #hero .l-vals[data-r19cov] { filter: opacity(0); transition: filter .14s linear; }
+.btn-2.r19:has(.r19L.r18o) #cta[data-r19cov] { filter: opacity(0); transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, filter .14s linear; }
+@media (hover: hover) {
+  .r19:has(.r19L:hover) #hero .l-vals[data-r19cov] { filter: opacity(0); transition: filter .14s linear; }
+  .btn-2.r19:has(.r19L:hover) #cta[data-r19cov] { filter: opacity(0); transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, filter .14s linear; }
+}
+@media (prefers-reduced-motion: reduce) { .r19 [data-r19cov] { transition: none !important; } }
+/* "See all" on the tabs' baseline */
+.r18q .sheet .r19full .more { bottom: -2px; }
+/* phone: the row starts 16 px in, like the rest of the page */
+@media (max-width: 760px) { .r19L .cards { padding-inline: 16px; scroll-padding-inline: 16px; } }
+.r19pulls .track { animation: none !important; transition: none !important; }   /* round 20: no !important transform, the arrival moves the track itself (WAAPI) */   /* the old marquee and stepper are off: one arrival at a time */
+/* critic r19-3 (phone): the picker sheet's handle and title sat on the Win line; it steps out while the sheet is open */
+@media (max-width: 760px) { .r19 #hero .l-vals { transition: filter .2s linear; } body.r19.pk-open #hero .l-vals { filter: opacity(0); } }
+
+/* ---- round 20: "In this box" grows out of the pill, and folds back into it (r18.js morph()) ------------------------------
+   Rest = the compact pill. Each open card's picture sits on its compact picture (--mx/--my/--ms), the tabs on the compact
+   tabs (--tx/--ty), the panel's ground is scaled down onto the pill from its bottom centre (--r20x/--r20s; its soft top
+   fade stays soft), frames, chips, words and prices are folded away. Opening: the open layer takes over on the very same
+   tabs and pictures (no double), the ground grows out of the pill, pictures and tabs glide to their places as the frames
+   rise one after another (25 ms apart), then chips, names word by word, prices and the line under the tabs; all in by
+   ~0.45 s. Closing (after the 0.18 s grace): words, then frames fold away from the right (8 ms apart, gone within 0.12 s), the pictures fly back
+   into the pill as the ground shrinks under them, the pill fades back up as they land, never blank. Transform and opacity
+   only, all CSS transitions: a hover mid-way reverses from where it is; no script decides the end. */
+.r19 { --r20c: .18s; }   /* on the body: Open and the Win line (outside the sheet) use it too */
+.r19 .r19L > .r19full { position: relative; opacity: 0; transform: none; transition: opacity .05s linear calc(var(--r20c) + .31s); }
+.r19 .r19L > .r19mini { transition: opacity .06s linear calc(var(--r20c) + .27s); }
+.r19 .r19L::before { opacity: 0; transform: scale(var(--r20x, 1), var(--r20s, 1)); transform-origin: 50% 100%; will-change: transform, opacity;
+  transition: transform .22s cubic-bezier(.4,0,.6,1) calc(var(--r20c) + .06s), opacity .06s linear calc(var(--r20c) + .22s); }
+.r19 .r19L .r19full .tabs { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0); transition: transform .24s cubic-bezier(.4,0,.6,1) calc(var(--r20c) + .06s); }
+.r19 .r19L .r19full .card img { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--ms, 1));
+  transition: transform .25s cubic-bezier(.4,0,.6,1) calc(var(--r20c) + .06s); }
+.r19 .r19L .r19full :is(.more, .sub .w, .card .ph > *, .card .n .w, .card .p) { opacity: 0; transform: translate3d(0, 5px, 0);
+  transition: opacity .08s linear calc(var(--r20c) + (7 - min(var(--n, 0), 7)) * 8ms), transform .08s cubic-bezier(.4,0,1,1) calc(var(--r20c) + (7 - min(var(--n, 0), 7)) * 8ms); }
+.r19 .r19L .r19full .card { background: none; box-shadow: none; isolation: isolate; }
+.r19 .r19L .r19full .card::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(18,14,18,.70);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); opacity: 0; transform: translate3d(0, 8px, 0) scale(.92); transform-origin: 50% 100%;
+  transition: opacity .08s linear calc(var(--r20c) + .03s + (7 - min(var(--n, 0), 7)) * 8ms), transform .08s cubic-bezier(.4,0,1,1) calc(var(--r20c) + .03s + (7 - min(var(--n, 0), 7)) * 8ms); }
+.r19 .r19L .r19full .card:hover::before { box-shadow: inset 0 0 0 1px rgba(215,181,122,.4), 0 16px 34px rgba(0,0,0,.35); }
+/* Open and the Win line step out at once on opening and come back only once the ground has passed below them */
+.r19 #hero .l-vals[data-r19cov] { transition: filter .08s linear calc(var(--r20c) + .22s); }
+.btn-2.r19 #cta[data-r19cov] { transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, filter .08s linear calc(var(--r20c) + .22s); }
+.r19 .r19L.r18o > .r19full { opacity: 1; transition: opacity .03s linear; }
+.r19 .r19L.r18o > .r19mini { opacity: 0; transition: opacity .04s linear; }
+.r19 .r19L.r18o::before { opacity: 1; transform: none; transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .03s linear; }
+.r19 .r19L.r18o .r19full .tabs { transform: none; transition: transform .36s cubic-bezier(.2,.8,.2,1) .03s; }
+.r19 .r19L.r18o .r19full .card img { transform: none; transition: transform .3s cubic-bezier(.2,.8,.2,1) .04s; }
+.r19 .r19L.r18o .r19full .card::before { opacity: 1; transform: none; transition: opacity .18s ease-out calc(.1s + min(var(--n, 0), 7) * 10ms), transform .3s cubic-bezier(.2,.8,.2,1) calc(.1s + min(var(--n, 0), 7) * 10ms); }
+.r19 .r19L.r18o .r19full :is(.more, .sub .w, .card .ph > *, .card .n .w, .card .p) { opacity: 1; transform: none; transition: opacity .18s ease-out var(--r20o), transform .26s cubic-bezier(.2,.8,.2,1) var(--r20o); }
+.r19 .r19L.r18o .r19full .card .ph > * { --r20o: calc(.1s + min(var(--n, 0), 5) * 25ms); }
+.r19 .r19L.r18o .r19full .card .n .w { --r20o: calc(.12s + min(var(--n, 0), 5) * 25ms + min(var(--w, 0), 4) * 15ms); }
+.r19 .r19L.r18o .r19full .card .p { --r20o: calc(.15s + min(var(--n, 0), 5) * 25ms); }
+.r19 .r19L.r18o .r19full .sub .w { --r20o: calc(.08s + min(var(--w, 0), 16) * 10ms); }
+.r19 .r19L.r18o .r19full .more { --r20o: .2s; }
+.r19:has( .r19L.r18o) #hero .l-vals[data-r19cov] { filter: opacity(0); transition: filter .08s linear; }
+.btn-2.r19:has( .r19L.r18o) #cta[data-r19cov] { filter: opacity(0); transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, filter .08s linear; }
+@media (hover: hover) {
+.r19 .r19L:hover > .r19full { opacity: 1; transition: opacity .03s linear; }
+.r19 .r19L:hover > .r19mini { opacity: 0; transition: opacity .04s linear; }
+.r19 .r19L:hover::before { opacity: 1; transform: none; transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .03s linear; }
+.r19 .r19L:hover .r19full .tabs { transform: none; transition: transform .36s cubic-bezier(.2,.8,.2,1) .03s; }
+.r19 .r19L:hover .r19full .card img { transform: none; transition: transform .3s cubic-bezier(.2,.8,.2,1) .04s; }
+.r19 .r19L:hover .r19full .card::before { opacity: 1; transform: none; transition: opacity .18s ease-out calc(.1s + min(var(--n, 0), 7) * 10ms), transform .3s cubic-bezier(.2,.8,.2,1) calc(.1s + min(var(--n, 0), 7) * 10ms); }
+.r19 .r19L:hover .r19full :is(.more, .sub .w, .card .ph > *, .card .n .w, .card .p) { opacity: 1; transform: none; transition: opacity .18s ease-out var(--r20o), transform .26s cubic-bezier(.2,.8,.2,1) var(--r20o); }
+.r19 .r19L:hover .r19full .card .ph > * { --r20o: calc(.1s + min(var(--n, 0), 5) * 25ms); }
+.r19 .r19L:hover .r19full .card .n .w { --r20o: calc(.12s + min(var(--n, 0), 5) * 25ms + min(var(--w, 0), 4) * 15ms); }
+.r19 .r19L:hover .r19full .card .p { --r20o: calc(.15s + min(var(--n, 0), 5) * 25ms); }
+.r19 .r19L:hover .r19full .sub .w { --r20o: calc(.08s + min(var(--w, 0), 16) * 10ms); }
+.r19 .r19L:hover .r19full .more { --r20o: .2s; }
+.r19:has( .r19L:hover) #hero .l-vals[data-r19cov] { filter: opacity(0); transition: filter .08s linear; }
+.btn-2.r19:has( .r19L:hover) #cta[data-r19cov] { filter: opacity(0); transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, filter .08s linear; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r19 .r19L .r19full *, .r19 .r19L .r19full .card::before, .r19 .r19L::before { transform: none !important; transition: none !important; }
+  .r19 .r19L .r19full *, .r19 .r19L .r19full .card::before { opacity: 1 !important; }
+  .r19 .r19L > .r19full, .r19 .r19L > .r19mini { transition-duration: .15s !important; transition-delay: 0s !important; }
+}
+/* round 20: the new pull's gold ring is its own layer that only fades (opacity), no box-shadow repaint every frame */
+.r19pulls .chip, .r19pulls .chip.r19new { box-shadow: none; transition: none; }
+.r19pulls .chip { position: relative; }
+.r19pulls .chip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 1px rgba(214,180,110,.85), 0 0 14px rgba(214,180,110,.35); transition: opacity .4s cubic-bezier(.4,0,.2,1); }
+.r19pulls .chip.r19new::after { opacity: 1; transition-duration: .25s; transition-delay: .2s; }
+/* round 20 (the team: the name on the arrow's label changes at once, "then still in a second or two the frame color
+   changes"): found, the arrows dim to .55 while the boxes travel (web.css .travel .nav), so the label under the pointer
+   turned see-through and showed the moving room, and came back solid only when the box came to rest (~1-1.3 s). The arrow
+   in use (hovered, focused, lit) now stays solid through the move; the other one still steps back. Every other
+   room-tinted piece (Open, picker, banner, chips, "In this box", the edge fade) was measured: they take the new room's
+   colours at the commit (the picker's swatch on the first frame), nothing waits for the room to settle. */
+.r19 .travel .nav:is(:hover, :focus-visible, .lit) { opacity: 1; }
+
+/* ---- round 21: the first load in two steps (html.r21 from the head; web/r18.js) ------------------------------------
+   Before step 1 only the room's still shows (the old layout never flashes); step 1 fades the top bar, banner, name and
+   picker in; the held parts stay hidden (and out of reach) until the live room, then r18.js brings them in. */
+html.r21 body:not(.r21a) .hero > :not(.room, .pwrap, .depth, .shade, .veil-top, .veil-left, .loadbar) { visibility: hidden; opacity: 0; }
+html.r21 .hero > :is(.top, .l-strip, .label, .l-tabs) { transition: opacity .24s ease-out; }
+/* step 1 in a short stagger (critic 2): bar and banner, then the name, then the picker */
+html.r21 .hero > .label { transition-delay: 60ms; } html.r21 .hero > .l-tabs { transition-delay: 120ms; }
+/* the very first paint is the B3 ground (not the light room-colour field that showed for a frame before the scripts ran) */
+html.r21, html.r21 body:not(.r21a) .hero { background: linear-gradient(180deg, #331513 0%, #2a1412 55%, #130f10 100%); }
+/* the name glides to the live box's place (the still and the live room may frame it a little differently) */
+html.r21 body.r21a:not(.r21done) .label { transition: opacity .24s ease-out 60ms, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
+html.r21 body:not(.r21live) :is(.panel > .seg, .l-vals, .sheet, .hits, #prev, #next, #peekL, #peekR, #swipe, #hit) { visibility: hidden; pointer-events: none; }
+/* Open's own WebGL layer costs ~0.9 s the first time it is shown: it is drawn at 1 % (unseen) from 1.2 s after step 1 (once its
+   fade is done) instead, so that cost is paid while the room still loads, not as the parts arrive */
+html.r21 body.r21b:not(.r21live) #cta { opacity: .01; pointer-events: none; }
+html.r21 body:not(.r21b) #cta { visibility: hidden; }
+html.r21 .L-bt.ready :is(.label .name:not(.glint), .label .line, .panel > .seg, #cta, .l-vals, .l-keys) { animation: none; }
+html.r21 .loadbar { display: none; }
+/* the room waits with the still while the test delay (later: the engine's own live) holds */
+html.r21 .r21wait .room { opacity: 0 !important; pointer-events: none; }   /* r22: the wheel over the still reaches the page (queued) */
+html.r21 .r21wait .poster { opacity: 1 !important; }
+/* the still shows with step 1: before that it is not placed yet (its blurred placeholder filled the window for a frame,
+   then it jumped as the page's scrollbar went and the B3 scale applied) */
+html.r21 body:not(.r21a) .poster { opacity: 0 !important; transition: none; }
+html.r21 body.r21a.r21wait .poster { transition: opacity .35s ease-out; }
+/* the cue under the name: a gold hairline that fills with the room's progress, a glint gliding along it (critic 1's pick;
+   ?r21cue=caption adds "Preparing the room"); gone as the parts arrive */
+.r21cue { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px;
+  pointer-events: none; opacity: 1; transition: opacity .3s ease-out; }
+.r21cue i { position: relative; display: block; width: 140px; height: 2px; background: rgba(40,26,20,.28); overflow: hidden; border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(30,20,16,.10), 0 1px 6px rgba(30,20,16,.25); }
+.r21cue i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #B98A4E, #F0D49B); transform-origin: 0 50%;
+  transform: scaleX(var(--r21p, 0)); transition: transform .5s linear; }
+.r21cue i::before { content: ''; position: absolute; top: 0; bottom: 0; width: 26px; z-index: 1; background: linear-gradient(90deg, transparent, rgba(255,240,205,.85), transparent);
+  animation: r21glide 1.8s cubic-bezier(.4,0,.6,1) infinite; }
+@keyframes r21glide { from { transform: translateX(-30px); } to { transform: translateX(144px); } }
+.r21cue em { font: 500 10px/1 var(--sans, 'Figtree', sans-serif); letter-spacing: .16em; text-transform: uppercase; font-style: normal; color: #F0D49B; text-shadow: 0 1px 8px rgba(30,18,14,.55), 0 0 2px rgba(30,18,14,.4); display: none; }
+.r21cue-caption .r21cue em { display: block; }
+.r21live .r21cue { opacity: 0; transition-duration: .12s; }
+.r21done .r21cue { display: none; }
+@media (prefers-reduced-motion: reduce) { .r21cue i::before { animation: none; display: none; } }
+/* "In this box" ignores a pointer that was already resting over it when it arrived, until the pointer moves */
+.r21nohov .sheet, .r21nohov .sheet * { pointer-events: none !important; }

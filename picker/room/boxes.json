@@ -1,0 +1,116 @@
+{
+ "_about": "web-home (lux.box desktop home): a copy of f-xmas-room's line-up for the web. Round 4 (2026-12-02): the eight gem boxes in price order plus Christmas as the ninth (seasonal) box after Onyx, in a ring as in the app (Onyx -> Christmas -> Glass). Thanksgiving is not on the web. Boxes: f-box boxes-v2, compressed for the web (tools/copy-assets.sh); Christmas = assets/xbox/box-1.glb (Burgundy).",
+ "version": 1,
+ "season": "",
+ "boxes": [
+  {
+   "id": "box-cherry-1",
+   "key": "glass",
+   "name": "Glass",
+   "price": 1,
+   "colour": "#DCDFE2",
+   "theme": "sun-cherry",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/glass.glb"
+  },
+  {
+   "id": "box-citrine-5",
+   "key": "quartz",
+   "name": "Quartz",
+   "price": 5,
+   "colour": "#D8A7AE",
+   "theme": "sun-citrine",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/quartz.glb"
+  },
+  {
+   "id": "box-pine-50",
+   "key": "pearl",
+   "name": "Pearl",
+   "price": 50,
+   "colour": "#ECE2CC",
+   "theme": "sun-pearl",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/pearl.glb"
+  },
+  {
+   "id": "box-silver-100",
+   "key": "ruby",
+   "name": "Ruby",
+   "price": 100,
+   "colour": "#8C1427",
+   "theme": "fluted-walnut",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/ruby.glb"
+  },
+  {
+   "id": "box-steam-200",
+   "key": "sapphire",
+   "name": "Sapphire",
+   "price": 200,
+   "colour": "#1C2F6E",
+   "theme": "sun-gilded",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/sapphire.glb"
+  },
+  {
+   "id": "box-gilded-400",
+   "key": "emerald",
+   "name": "Emerald",
+   "price": 400,
+   "colour": "#14503D",
+   "theme": "riviera-caustics",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/emerald.glb"
+  },
+  {
+   "id": "box-ice-1000",
+   "key": "amethyst",
+   "name": "Amethyst",
+   "price": 1000,
+   "colour": "#4C2A66",
+   "theme": "desert-dawn",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/amethyst.glb"
+  },
+  {
+   "id": "box-obsidian-2500",
+   "key": "onyx",
+   "name": "Onyx",
+   "price": 2500,
+   "colour": "#161618",
+   "theme": "sun-obsidian",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/onyx.glb"
+  },
+  {
+   "id": "box-xmas-xm",
+   "key": "xmas",
+   "name": "Christmas",
+   "price": "$—",
+   "colour": "#6A1220",
+   "tintBase": "#ECE2CC",
+   "theme": "sun-xmas",
+   "button": "b",
+   "jump": "",
+   "effect": "",
+   "glb": "assets/boxes-v2/pearl.glb"
+  }
+ ]
+}

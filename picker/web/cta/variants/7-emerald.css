@@ -1,0 +1,47 @@
+/* 7 · Emerald: deep green stone and its jardin, the cloudy garden of inclusions every emerald has.
+   The live material is a WebGL shader (variants/7-emerald.js, canvas .em-gl.tr-gl): the jardin
+   folds through itself, a two-tone shimmer and filaments of light flow through it. The layers
+   below are its still fallback, shown only when the shader can't run. */
+
+.cta[data-v="tier-emerald"] {
+  --t-2: #86f0c4;          /* edge glow */
+  --t-drop: rgba(1, 20, 12, 0.75);
+  --t-label-shadow: rgba(0, 24, 14, 0.7);
+  --base: radial-gradient(120% 200% at 50% 0%, #1c8f61 0%, #0f6b47 30%, #0a4c33 60%, #052b1c 100%);
+  --glow: 22%;
+  /* the shimmering rim (css/tiers.css .tr-shim): deep green to mint and a touch of yellow-green */
+  --sh-1: #0a4c33; --sh-2: #1c8f61; --sh-3: #86f0c4; --sh-4: #0f6b47; --sh-5: #d4f7a8; --sh-6: #2fb07c;
+  --sh-hi: #eafff2;
+  --sh-flow-t: 9s;
+  --sh-glint-t: 5.8s;
+}
+/* a stone, not glass: nothing to see through */
+.cta[data-v="tier-emerald"] .cta-body {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* still fallback: darker inclusions deep inside, lighter ones nearer the surface */
+.cta[data-v="tier-emerald"] .em-deep,
+.cta[data-v="tier-emerald"] .em-jardin {
+  position: absolute;
+  left: -35px;
+  top: -15px;
+  width: 420px;
+  height: 90px;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.cta[data-v="tier-emerald"] .em-deep {
+  background-image: url("../assets/emerald-jardin-deep.svg");
+  opacity: 0.8;
+}
+.cta[data-v="tier-emerald"] .em-jardin {
+  background-image: url("../assets/emerald-jardin.svg");
+  opacity: 0.75;
+}
+
+/* a touch of softness over the live material */
+.cta[data-v="tier-emerald"] .em-gl { filter: blur(0.5px); }
+
+/* the rim moves now (.tr-shim), so the still white arcs go */
+.cta[data-v="tier-emerald"] .tr-glass::before { display: none; }

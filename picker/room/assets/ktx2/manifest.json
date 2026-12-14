@@ -1,0 +1,30 @@
+{
+ "mat-quartz2-floor.webp": {
+  "ktx2": "ktx2/mat-quartz2-floor.ktx2",
+  "w": 1024,
+  "h": 1024,
+  "mode": "etc1s",
+  "key": "{\"size\":1024,\"mode\":\"etc1s\",\"q\":255}1796141298000"
+ },
+ "mat-glass-floor.webp": {
+  "ktx2": "ktx2/mat-glass-floor.ktx2",
+  "w": 1024,
+  "h": 1024,
+  "mode": "etc1s",
+  "key": "{\"size\":1024,\"mode\":\"etc1s\",\"q\":255}1796141298000"
+ },
+ "mat-pearl-floor.webp": {
+  "ktx2": "ktx2/mat-pearl-floor.ktx2",
+  "w": 1024,
+  "h": 1024,
+  "mode": "etc1s",
+  "key": "{\"size\":1024,\"mode\":\"etc1s\",\"q\":255}1796141298000"
+ },
+ "mat-riviera-floor-3.webp": {
+  "ktx2": "ktx2/mat-riviera-floor-3.ktx2",
+  "w": 1024,
+  "h": 1024,
+  "mode": "etc1s",
+  "key": "{\"size\":1024,\"mode\":\"etc1s\",\"q\":255}1796141298000"
+ }
+}

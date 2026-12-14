@@ -1,0 +1,50 @@
+/* 11 · Christmas (web home, 2 Dec): the Burgundy leather pill (xmas-button btn=1) in the tier family's construction
+   (tiers.css: inner edge glow, liquid-glass rim, lift on open). Matte burgundy leather with a fine grain, the lid's gold
+   topstitch sewn round inside the edge, warm candlelight drifting across, and Onyx's gold rim language in antique
+   gold with a slow running spark. Static except the candlelight and the rim. */
+@property --xm-iris { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --xm-spark { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+.cta[data-v="tier-xmas"] {
+  --t-deep: #2a050c;
+  --t-base: #5c0e1b;
+  --t-2: #e0b06a;          /* antique gold glow */
+  --t-3: #fff0d0;
+  --t-drop: rgba(20, 0, 4, 0.8);
+  --t-label-shadow: rgba(30, 0, 6, 0.7);
+  --base: linear-gradient(180deg, #7a1626 0%, #5a0e1a 55%, #3e0812 100%);
+  --glow: 14%;
+}
+.cta[data-v="tier-xmas"] .cta-body { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* leather grain */
+.cta[data-v="tier-xmas"] .xm-grain {
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 -.22'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px repeat;
+  opacity: 0.55; mix-blend-mode: multiply;
+}
+/* candlelight: a warm soft light drifting slowly along the leather */
+.cta[data-v="tier-xmas"] .xm-candle {
+  position: absolute; top: -40%; left: -30%; width: 70%; height: 180%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 196, 140, 0.34), rgba(255, 196, 140, 0));
+  mix-blend-mode: screen; animation: xm-candle 11s ease-in-out infinite alternate;
+}
+@keyframes xm-candle { from { transform: translateX(0); } to { transform: translateX(120%); } }
+/* the lid's topstitch: gold, sewn round 6 px inside the edge */
+.cta[data-v="tier-xmas"] .xm-stitch {
+  position: absolute; inset: 6px; border-radius: 999px; border: 1.5px dashed #c9a24a; opacity: 0.9;
+}
+/* the leather has no glassy bevel: a faint warm hairline and a soft shade inside, as Onyx's stone */
+.cta[data-v="tier-xmas"] .tr-glass { box-shadow: inset 0 0 0 0.5px rgba(255, 220, 170, 0.18), inset 0 -10px 16px -12px rgba(0, 0, 0, 0.6); }
+.cta[data-v="tier-xmas"] .tr-glass::before { display: none; }
+/* gold rim in Onyx's language, antique gold and champagne, slower */
+.cta[data-v="tier-xmas"] .xm-iris {
+  position: absolute; inset: 0; z-index: 1; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background:
+    conic-gradient(from var(--xm-spark), rgba(255, 246, 226, 0) 0deg, rgba(255, 246, 226, 0.9) 12deg, rgba(255, 246, 226, 0) 30deg, rgba(255, 246, 226, 0) 360deg),
+    conic-gradient(from var(--xm-iris), #a8783a, #d9ab5c, #f7e3b0, #c9963f, #8a5f2a, #b8894a, #ecd08e, #a8783a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  opacity: 0.9; animation: xm-iris 12s linear infinite, xm-spark 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes xm-iris { to { --xm-iris: 360deg; } }
+@keyframes xm-spark { from { --xm-spark: 0deg; } to { --xm-spark: 360deg; } }

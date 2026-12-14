@@ -1,0 +1,109 @@
+/* 8 · Onyx: the top box, the richest motion.
+   Honed black stone, matte rather than glossy or glassy: opaque, with a fine grain and no
+   reflections, bevel or refraction band. Its gold veins are a WebGL shader (variants/8-onyx.js,
+   canvas .ox-gl.tr-gl): a noble, Portoro-like marble whose gold threads are born, grow, split
+   apart and fade. On top a gold rim whose shimmer (antique gold, champagne, bronze) flows round the edge
+   with a running spark.
+   The marble SVG below is the shader's still fallback. */
+
+@property --ox-iris {            /* rotation of the gold shimmer */
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --ox-spark {           /* position of the bright spark on the rim */
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.cta[data-v="tier-onyx"] {
+  --t-deep: #060506;
+  --t-base: #1a1611;
+  --t-2: #ecd08e;          /* pale gold */
+  --t-3: #fff3d4;          /* champagne core */
+  --t-4: #b8894a;          /* bronze lens */
+  --t-drop: rgba(0, 0, 0, 0.8);
+  --t-label-shadow: rgba(0, 0, 0, 0.65);
+  --base: linear-gradient(180deg, #1a1611 0%, #110f0c 55%, #0b0a08 100%);
+  --glow: 10%;
+}
+/* solid stone: nothing to see through, so no backdrop blur */
+.cta[data-v="tier-onyx"] .cta-body {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- marble ---------- */
+
+/* still fallback: the hand-drawn gold veins, held at one spot */
+.cta[data-v="tier-onyx"] .ox-marble {
+  position: absolute;
+  left: -60px; top: -70px; width: 720px; height: 200px;
+  background: url("../assets/onyx-marble.svg") 0 0 / 720px 200px no-repeat;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  transform: translate(-140px, 20px);
+}
+
+/* ---------- honed finish: fine grain, a quiet edge ---------- */
+
+.cta[data-v="tier-onyx"] .ox-grain {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/onyx-grain.svg") 0 0 / 160px 160px repeat;
+  opacity: 0.12;
+  mix-blend-mode: soft-light;
+}
+/* instead of the liquid-glass bevel and arcs: a faint warm hairline and a soft shade inside */
+.cta[data-v="tier-onyx"] .tr-glass {
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 232, 190, 0.16),
+    inset 0 -10px 16px -12px rgba(0, 0, 0, 0.7);
+}
+.cta[data-v="tier-onyx"] .tr-glass::before { display: none; }
+
+/* ---------- gold rim (unclipped, above the body) ---------- */
+
+.cta[data-v="tier-onyx"] .ox-iris {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    conic-gradient(from var(--ox-spark),
+      rgba(255, 250, 236, 0) 0deg,
+      rgba(255, 250, 236, 0.95) 12deg,
+      rgba(255, 250, 236, 0) 30deg,
+      rgba(255, 250, 236, 0) 360deg),
+    /* gold only: antique gold, pale gold and champagne shimmer against deeper bronze as they flow round */
+    conic-gradient(from var(--ox-iris),
+      #b8894a, #e9c46a, #fff3d4, #ecd08e, #a87838, #7d5a2a, #c9963f, #f7e3b0, #fffaf0, #d9ab5c, #b8894a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.92;
+  animation:
+    ox-iris 9s linear infinite,
+    ox-spark 4.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+/* soft bloom of the same golds just outside the edge */
+.cta[data-v="tier-onyx"] .ox-iris::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: blur(3px);
+  opacity: 0.4;
+}
+@keyframes ox-iris { to { --ox-iris: 360deg; } }
+@keyframes ox-spark { from { --ox-spark: 0deg; } to { --ox-spark: 360deg; } }

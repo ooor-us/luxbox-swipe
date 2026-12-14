@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200">
+  <!-- Onyx marble for the Onyx CTA: sparse, long diagonal gold veins with a few branches and a
+       soft glow, like the floor in the Onyx screen. The veins are fine: about half the width of
+       the first version, with a tighter glow. Transparent ground: the CTA's black stone shows
+       between the veins. The CTA pans this slowly through the stone. -->
+  <defs>
+    <filter id="glow" x="-10%" y="-40%" width="120%" height="180%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="cloud" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <g id="veins" fill="none" stroke-linecap="round">
+      <!-- A: main vein, lower left to upper right -->
+      <path stroke-width=".85" stroke-opacity=".95" d="M-24 188 C 40 170 92 162 150 146 C 196 133 232 128 270 112 C 318 92 352 90 398 74 C 452 55 486 52 540 34 C 594 16 648 8 744 -14"/>
+      <path stroke-width=".5" stroke-opacity=".75" d="M270 112 C 296 118 318 132 352 134 C 392 136 418 148 452 152 C 494 157 526 170 566 176"/>
+      <path stroke-width=".4" stroke-opacity=".62" d="M398 74 C 420 84 438 82 462 92 C 486 102 506 100 530 110"/>
+      <!-- B: second vein, crosses lower -->
+      <path stroke-width=".6" stroke-opacity=".85" d="M64 226 C 118 204 168 194 214 182 C 266 168 300 156 346 148 C 408 138 452 120 508 106 C 566 92 612 88 662 76 C 696 68 718 62 748 54"/>
+      <path stroke-width=".35" stroke-opacity=".58" d="M508 106 C 530 96 548 80 576 72 C 604 64 622 50 650 44"/>
+      <!-- C: short upper vein -->
+      <path stroke-width=".5" stroke-opacity=".72" d="M120 40 C 160 34 196 22 236 14 C 268 8 296 -2 330 -12"/>
+      <!-- hairlines -->
+      <path stroke-width=".35" stroke-opacity=".5" d="M-10 112 C 34 104 70 96 112 82 C 150 70 176 66 214 52"/>
+      <path stroke-width=".3" stroke-opacity=".46" d="M300 210 C 340 196 372 190 410 182 C 448 174 470 168 500 160"/>
+      <path stroke-width=".35" stroke-opacity=".48" d="M560 208 C 590 196 618 186 650 178 C 680 170 700 160 730 150"/>
+      <path stroke-width=".28" stroke-opacity=".4" d="M180 98 C 204 104 226 102 248 96"/>
+      <path stroke-width=".28" stroke-opacity=".4" d="M612 132 C 636 124 662 126 690 116"/>
+    </g>
+  </defs>
+  <!-- warm depth in the stone -->
+  <g filter="url(#cloud)" opacity=".5">
+    <ellipse cx="210" cy="140" rx="150" ry="34" fill="#6e5028" transform="rotate(-16 210 140)"/>
+    <ellipse cx="540" cy="70" rx="170" ry="30" fill="#5c4322" transform="rotate(-18 540 70)"/>
+  </g>
+  <!-- a tight glow under the veins, then the crisp veins -->
+  <use href="#veins" stroke="#e9c77a" filter="url(#glow)" opacity=".4"/>
+  <use href="#veins" stroke="#f4dc9e"/>
+</svg>

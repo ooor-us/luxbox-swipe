@@ -1,0 +1,153 @@
+/* Box tiers: one CTA per box screen. They keep variant 3's construction (a pill with an inner
+   edge glow and a liquid-glass rim), but every box has its own material and its own play of
+   light, not variant 3's colour forms in another colour:
+     Pearl     a pearl's orient: soft pastel gradients, completely still
+     Ruby      red lacquer: a hot gloss and satin folds that slide past each other; a shimmering rim
+     Sapphire  the reference photo of light through glass, in sapphire blue; a WebGL shader moves
+               the light itself (creeping, breathing, dispersing beams); a shimmering rim
+     Emerald   deep green stone with its jardin, alive in a WebGL shader (folds, shimmer, light);
+               a shimmering rim
+     Amethyst  variant 3 itself (colour forms, refraction band, swaying rim)
+     Onyx      noble black marble (Portoro-like), matte: gold threads in a WebGL shader that are
+               born, grow, part and fade; a gold rim with a running spark
+   How much moves still follows the price: a cheaper box moves fewer layers, and every moving
+   layer is big enough to read at a glance. */
+
+@property --tr-lg {              /* angle of the specular arcs on the rim */
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 300deg;
+}
+
+.cta[data-v^="tier-"] {
+  --base: linear-gradient(180deg,
+    color-mix(in srgb, var(--t-deep) 90%, transparent),
+    color-mix(in srgb, var(--t-base) 50%, var(--t-deep)) 100%);
+}
+
+.cta[data-v^="tier-"] .cta-body {
+  background: var(--base);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 32px -16px var(--t-drop, rgba(0, 0, 0, 0.75));
+}
+
+/* ---------- shader canvas (Sapphire, Emerald, Onyx: js/gl-layer.js) ---------- */
+
+/* covers the pill over the still layers and fades in once the first frame is drawn */
+.cta[data-v^="tier-"] .tr-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.cta[data-v^="tier-"] .tr-gl.is-live { opacity: 1; }
+
+/* ---------- inner glow + liquid-glass rim ---------- */
+
+.cta[data-v^="tier-"] .tr-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 14px 3px color-mix(in srgb, var(--t-2) var(--glow, 45%), transparent),
+    inset 0 0 3px 1px color-mix(in srgb, var(--t-2) 50%, transparent);
+  mix-blend-mode: screen;
+}
+
+.cta[data-v^="tier-"] .tr-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 1.5px 2px 1.5px -1px rgba(255, 255, 255, 0.8),
+    inset -1.5px -2px 1.5px -1px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+}
+/* specular arcs on the rim; still unless a tier animates --tr-lg */
+.cta[data-v^="tier-"] .tr-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--tr-lg),
+    rgba(255, 255, 255, 0.95) 0deg,
+    rgba(255, 255, 255, 0.28) 28deg,
+    rgba(255, 255, 255, 0.1) 90deg,
+    rgba(255, 255, 255, 0.28) 152deg,
+    rgba(255, 255, 255, 0.75) 180deg,
+    rgba(255, 255, 255, 0.28) 208deg,
+    rgba(255, 255, 255, 0.1) 270deg,
+    rgba(255, 255, 255, 0.28) 332deg,
+    rgba(255, 255, 255, 0.95) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@keyframes tr-sway { from { --tr-lg: 270deg; } to { --tr-lg: 320deg; } }
+
+/* ---------- shimmering rim (Ruby, Sapphire, Emerald: over: '<i class="tr-shim"></i>') ----------
+   The box's own tones flow round the edge one way while soft highlights travel the other way, so the
+   bright spots keep appearing in new places as they meet the light tones. Screened over the stone, it
+   lifts the stone's own colour instead of painting a frame of its own: in tone everywhere, no glow
+   outside the pill, no gap between edge and body. Each tier sets --sh-1…6 (the flow), --sh-hi (the
+   highlights) and the two speeds. */
+@property --sh-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --sh-b { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.cta[data-v^="tier-"] .tr-shim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: conic-gradient(from var(--sh-a),
+    var(--sh-1), var(--sh-2), var(--sh-3), var(--sh-4), var(--sh-5), var(--sh-6), var(--sh-1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: sh-flow var(--sh-flow-t, 9s) linear infinite;
+}
+.cta[data-v^="tier-"] .tr-shim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from var(--sh-b),
+    transparent 0deg,
+    var(--sh-hi) 16deg, transparent 36deg,
+    transparent 124deg,
+    color-mix(in srgb, var(--sh-hi) 75%, transparent) 140deg, transparent 158deg,
+    transparent 232deg,
+    color-mix(in srgb, var(--sh-hi) 55%, transparent) 246deg, transparent 262deg,
+    transparent 360deg);
+  animation: sh-glint var(--sh-glint-t, 6s) linear infinite reverse;
+}
+@keyframes sh-flow { to { --sh-a: 360deg; } }
+@keyframes sh-glint { to { --sh-b: 360deg; } }
+
+/* ---------- knob, label, open state ---------- */
+
+.cta[data-v^="tier-"] .cta-knob { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.cta[data-v^="tier-"] .cta-label { text-shadow: 0 1px 8px var(--t-label-shadow, rgba(0, 0, 0, 0.5)); }
+
+/* once opened, the whole material lifts a little */
+.cta[data-v^="tier-"] .tr-lift {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.16);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.cta[data-v^="tier-"].is-done .tr-lift { opacity: 1; }
+
+/* No prefers-reduced-motion freeze here on purpose: like variants 0–3, the lab always plays the
+   motion so reviewers see it even with "reduce motion" on. In the app, show the still frame. */
