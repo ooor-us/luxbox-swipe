@@ -125,6 +125,9 @@
     // the controls keep their place under the box
     const L = innerWin.LAYOUT; if (L && L.band && !L._d) { const orig = L.band; L._d = 1; L.band = () => { const b = orig(); if (NAVTOP && innerWidth > 1100) return navBand(b); const k = innerWidth <= 1100 ? 1 : BOXK; const dy = innerWidth <= 1100 ? 0 : Math.round(innerHeight * 0.045); return { ...b, top: b.top + dy, bottom: b.bottom + dy, maxW: b.maxW * k, maxH: (b.maxH || 1e9) * k }; };
       try { innerWin.__page && innerWin.__page.layout(); } catch {} }
+    // A cold load may show the shelf before the stage frame has attached its buttons.
+    // Forward only the last choice and allow the usual commit observer to reconcile it.
+    if (want != null) { wantT = performance.now(); roomGo(want); }
     read(); placeCtl(); setTimeout(placeCtl, 600); setTimeout(placeCtl, 2000);
     // the pictures and the live feed start once the room is live (its page marks itself ready)
     const rd = () => d.body && d.body.classList.contains('ready');
