@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="./">
+<script src="../shared/js/diag.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>LuxBox · Soft Neon B · f-softneon-b</title>
+<script type="importmap">
+{ "imports": {
+  "three": "../shared/vendor/three/dist/three.module.js",
+  "three/addons/": "../shared/vendor/three/examples/jsm/"
+} }
+</script>
+<style>
+html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: none; }
+/* TEMPORARY open control (Motion replaces it): the kit's static swipe image says $50 on every box */
+.fw-temp-ctl .lbx-ui .swipe img { display: none; }
+.fw-ctl { position: absolute; inset: 0; border-radius: 30px; display: flex; align-items: center; gap: 10px; padding: 0 8px; box-sizing: border-box;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.fw-ctl .knob { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 600 20px/1 system-ui, sans-serif; }
+.fw-ctl p.t { position: static; margin: 0; white-space: nowrap; }
+.fw-ctl .lbl { flex: 1; font: 500 16px/1 'Arial', system-ui, sans-serif; }
+.fw-ctl .price { font: 600 17px/1 'Arial', system-ui, sans-serif; padding-right: 12px; }
+.fw-opts { position: absolute; left: 50%; transform: translateX(-50%); bottom: 11px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 6px; touch-action: manipulation;
+  font: 600 12px/1 system-ui, sans-serif; color: rgba(255,255,255,.75); }
+.fw-pill, .fw-row button { all: unset; cursor: pointer; box-sizing: border-box; border-radius: 999px; }
+.fw-pill { height: 26px; padding: 0 12px; line-height: 26px; white-space: nowrap; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.fw-panel { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 16px; background: rgba(10,8,8,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.fw-panel[hidden] { display: none; }
+.fw-row { display: flex; align-items: center; gap: 3px; }
+.fw-row span { width: 58px; font-weight: 500; font-size: 11px; color: rgba(255,255,255,.55); }
+.fw-row button { min-width: 34px; height: 30px; padding: 0 9px; line-height: 30px; text-align: center; color: rgba(255,255,255,.8); }
+.fw-row button[aria-pressed="true"] { background: #fff; color: #111; }
+/* f-softneon-b round 6: no marquee-bulb dots on the $1 / $5 button (read as casino); one solid tube on every box */
+.lbx-ui .a.swipe svg path[stroke-dasharray="0.1 6"] { stroke-dasharray: none !important; stroke-linecap: butt !important; }
+.lbx-ui .a.swipe svg path[stroke-dashoffset="3"] { display: none !important; }
+/* f-softneon-b: the loading cover: night ink with the wordmark and a thin sun line; fades when the stage is ready */
+#sn-cover { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(120% 70% at 30% 28%, #2A2238 0%, #121420 45%, #07080D 100%); transition: opacity 600ms ease; }
+#sn-cover .mark { font: 300 34px/1 'Cormorant Garamond', 'Times New Roman', serif; letter-spacing: 0.32em; color: #EEF0F6; text-indent: 0.32em; }
+#sn-cover .line { margin: 18px auto 0; width: 120px; height: 1px; background: rgba(220, 228, 255, 0.14); overflow: hidden; }
+#sn-cover .line i { display: block; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, #FF7FBF, #7FE0FF, transparent); box-shadow: 0 0 6px #FF7FBF; animation: sn-sweep 1.6s ease-in-out infinite; }
+@keyframes sn-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { #sn-cover .line i { animation: none; width: 100%; opacity: 0.5; } }
+html.sn-ready #sn-cover { opacity: 0; }
+/* f-softneon-b: the swipe label starts where Sunlit Window's does (72 px from the left), not tight against the knob */
+.lbx-ui .lbb .lbl { margin-left: 8px; }
+/* bottom fix (team, 17 Nov): on phones taller than 375:812 (iPhone 16 Pro / Pro Max) the shared 375 x 812 UI frame stops a
+   few pt above the screen bottom, so both UIs' lower scrims ended in a hard line with the bright floor below. The frame may
+   now paint past 812 (the stage still clips at the screen edge). */
+html .lbx-ui { overflow: visible !important; contain: layout !important; }
+/* ?ui=alt: its scrim (f-ui2/softneon-b/alt.css, .ax--softneon-b::after, left as it is) starts 108 pt up at 0.55. Below
+   that, the same 0.55 continues to the very bottom, drawn BEHIND the swipe control so the control is not dimmed. */
+html .lbx-ui.ax-host--softneon-b::before { content: ''; position: absolute; left: 0; right: 0; bottom: -200px; height: 308px; pointer-events: none;
+  background: rgba(6, 8, 12, .55); }
+</style>
+</head>
+<body>
+<div id="sn-cover" aria-label="Loading"><div><div class="mark">LUX BOX</div><div class="line"><i></i></div></div></div>
+<script type="module" src="./js/main.js"></script>
+<script type="module" src="../jewel/open.js"></script>
+</body>
+</html>

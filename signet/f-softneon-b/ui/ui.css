@@ -1,0 +1,92 @@
+/* f-softneon-b · Soft Neon · the home UI (ui/CONTRACT.md). A layer over the shared kit UI. Neutral on purpose: the neon
+   belongs to the room, not the app. Graphite glass with one cool hairline, white type, the price in clean white.
+   The only neon in the UI: the theme line's pin and a thin tube under the box name, in the box's sign colour; the
+   tube lights up (a short warm-up flicker, then steady) when a box lands. The kit's inline colours are overridden. */
+
+html[data-lux-ui="own"] {
+  --sn-glass: rgba(14, 16, 22, 0.5);
+  --sn-glass-deep: rgba(12, 13, 18, 0.62);
+  --sn-edge: rgba(214, 222, 255, 0.22);
+  --sn-hair: rgba(255, 255, 255, 0.08);
+  --sn-ink: #F5F4F1;
+  --sn-ink-2: rgba(232, 234, 242, 0.8);
+  --sn-gold: #D9B87E;
+}
+
+/* glass: header buttons, balance pill, What's inside, recent circles */
+html[data-lux-ui="own"] .lbx-ui .a.glass {
+  background: linear-gradient(180deg, rgba(220, 228, 255, 0.07), rgba(220, 228, 255, 0) 55%), var(--sn-glass-deep) !important;
+  box-shadow: inset 0 0.6px 0 var(--sn-edge), inset 0 0 0 0.5px var(--sn-hair) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+}
+
+/* watch cards: graphite glass, one cool hairline on top */
+html[data-lux-ui="own"] .lbx-ui .a.card {
+  border-radius: 13px !important;
+  background: linear-gradient(180deg, rgba(220, 228, 255, 0.06), rgba(220, 228, 255, 0) 60%), var(--sn-glass-deep) !important;
+  border-color: rgba(214, 222, 255, 0.12) !important;
+  box-shadow: inset 0 0.6px 0 rgba(214, 222, 255, 0.22), 0 6px 16px rgba(2, 3, 8, 0.35) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html[data-lux-ui="own"] .lbx-ui .a.occluder {
+  background: linear-gradient(180deg, rgba(30, 32, 42, 0.94), rgba(18, 19, 26, 0.94)) !important;
+  box-shadow: inset 0.6px 0 0 rgba(214, 222, 255, 0.2);
+}
+html[data-lux-ui="own"] .lbx-ui .a.strip { opacity: 0.85; }
+
+/* the box name: clean warm white; a thin neon tube under it in the box's colour (ui.js inserts .sn-tube) */
+html[data-lux-ui="own"] .lbx-ui p.t.name {
+  color: var(--sn-ink) !important;
+  text-shadow: 0 1px 14px rgba(4, 5, 10, 0.6), 0 0 2px rgba(4, 5, 10, 0.4) !important;
+  font-weight: 500; letter-spacing: -0.4px;
+}
+html[data-lux-ui="own"] .lbx-ui .sn-tube { position: absolute; left: 50%; top: 498px; width: 64px; height: 2px; margin-left: -32px; border-radius: 2px; pointer-events: none;
+  background: var(--lux-pin, #FFC870); opacity: 0.85;
+  box-shadow: 0 0 4px var(--lux-pin, #FFC870), 0 0 12px var(--lux-pin, #FFC870); }
+html.sn-land[data-lux-ui="own"] .lbx-ui .sn-tube { animation: sn-warm 0.9s linear both; }
+@keyframes sn-warm { 0% { opacity: 0.15; } 12% { opacity: 0.7; } 18% { opacity: 0.25; } 30% { opacity: 0.8; } 36% { opacity: 0.5; } 60%, 100% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { html.sn-land[data-lux-ui="own"] .lbx-ui .sn-tube { animation: none; } }
+
+/* the theme line: tracked small caps in neutral white; the dot is the box's neon pin */
+html[data-lux-ui="own"] .lbx-ui .a.tier { gap: 7px; }
+html[data-lux-ui="own"] .lbx-ui .a.tier .t { letter-spacing: 0.14em; font-size: 11px; color: rgba(236, 238, 246, 0.86) !important; opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(4, 5, 10, 0.7); }
+html[data-lux-ui="own"] .lbx-ui .a.tier .dot { width: 5px; height: 5px; opacity: 1; background: var(--lux-pin, #FFC870);
+  box-shadow: 0 0 4px var(--lux-pin, #FFC870), 0 0 9px var(--lux-pin, #FFC870); }
+
+/* values: the max value in clean white */
+html[data-lux-ui="own"] .lbx-ui [data-role="figure"] { color: var(--sn-ink) !important; text-shadow: 0 1px 12px rgba(4, 5, 10, 0.55); letter-spacing: -0.3px; }
+html[data-lux-ui="own"] .lbx-ui [data-role="secondary"] { color: var(--sn-ink-2) !important; }
+html[data-lux-ui="own"] .lbx-ui [data-region="values"][data-role="secondary"],
+html[data-lux-ui="own"] .lbx-ui [data-region="cards"][data-role="secondary"] { text-shadow: 0 0 8px rgba(4, 5, 10, 0.75); }
+
+html[data-lux-ui="own"] .lbx-ui .home { opacity: 0.85; }
+
+/* the values row sits on one graphite panel (ui.js inserts .sn-values behind the texts) */
+html[data-lux-ui="own"] .lbx-ui .sn-values { position: absolute; left: 12px; top: 627px; width: 351px; height: 62px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(220, 228, 255, 0.05), rgba(220, 228, 255, 0) 50%), var(--sn-glass-deep);
+  box-shadow: inset 0 0.6px 0 rgba(214, 222, 255, 0.22), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1); backdrop-filter: blur(20px) saturate(1.1); }
+
+/* bottom fix (team, 17 Nov): the shared .lbx-ui frame clips at 812 pt; on phones taller than 375:812 that left the scrim
+   ending a few points above the home indicator with the bright floor below. The stage already clips at the screen edge,
+   so the own UI may paint past 812 and the scrim reaches the very bottom. */
+/* (the unclip rule for .lbx-ui lives in index.html, so it applies to ?ui=alt too) */
+
+/* one fixed scrim behind the lower texts, the same on every floor (ui.js inserts .sn-scrim first) */
+html[data-lux-ui="own"] .lbx-ui .sn-scrim { position: absolute; left: 0; top: 400px; width: 375px; height: 612px; pointer-events: none;   /* bottom fix: runs 200 pt past the 812 frame, so phones taller than 375:812 (iPhone 16 Pro / Pro Max) keep it to the very bottom */
+  background: linear-gradient(180deg, rgba(4, 5, 10, 0) 0px, rgba(4, 5, 10, 0.24) 99px, rgba(4, 5, 10, 0.32) 247px, rgba(4, 5, 10, 0.4) 412px, rgba(4, 5, 10, 0.4) 100%); }
+
+/* iOS critic r2: 44 pt tap areas without changing the drawn size (an invisible halo on every small control) */
+html[data-lux-ui="own"] .lbx-ui .a.glass::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+/* iOS critic r2: the theme line at 92 % white and a soft dark pool behind the name block, so caustics never dip under 4.5:1 */
+html[data-lux-ui="own"] .lbx-ui .a.tier .t { color: rgba(240, 242, 248, 0.94) !important; }
+html[data-lux-ui="own"] .lbx-ui .sn-namepool { position: absolute; left: 37px; top: 438px; width: 300px; height: 78px; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(4, 5, 10, 0.32), rgba(4, 5, 10, 0) 100%); }
+
+/* f-softneon-b r2: a soft dark band behind the Recently-acquired strip, so its small labels hold 4.5:1 on a lit wall */
+html[data-lux-ui="own"] .lbx-ui .sn-topscrim { position: absolute; left: 0; top: 0; width: 375px; height: 215px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 5, 10, 0.3) 0%, rgba(4, 5, 10, 0.42) 50%, rgba(4, 5, 10, 0.4) 80%, rgba(4, 5, 10, 0) 100%); }   /* wall r2: the whole top rows sit on a calm band */
+html[data-lux-ui="own"][data-lux-box="emerald"] .lbx-ui .sn-scrim { background: linear-gradient(180deg, rgba(4, 8, 8, 0) 0px, rgba(4, 8, 8, 0.4) 91px, rgba(4, 8, 8, 0.55) 227px, rgba(4, 8, 8, 0.62) 412px, rgba(4, 8, 8, 0.62) 100%); }   /* wall r2: Emerald's water stays quiet under the UI */
+
+.lbx-ui .a.tier,.lbx-ui .sn-tube{display:none!important}html[data-lux-ui="own"] .lbx-ui p.t.name{top:448px!important}

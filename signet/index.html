@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LuxBox · Signet · Soft Neon B</title>
+<meta name="theme-color" content="#0d0b0a">
+<link rel="stylesheet" href="host.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="panel" aria-label="Switches">
+    <header class="intro">
+      <h1>Signet · Soft Neon B</h1>
+      <p class="lede">Choose a leather or swipe between rooms. Drag the slider to open Signet.</p>
+    </header>
+
+    <fieldset hidden style="display:none">
+      <legend>Theme</legend>
+      <div class="themes" role="radiogroup"></div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Colour <span class="aside">four leathers</span></legend>
+      <div class="swatches" role="radiogroup"></div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Signet</legend>
+      <div class="boxes"></div>
+    </fieldset>
+
+    <p class="foot">Each leather appears in two of the eight rooms. The prizes shown are the app's sample watches: jewelry prizes are not in the catalogue yet.</p>
+  </section>
+
+  <section class="stage" aria-label="Phone">
+    <div class="frame"><div class="phone" id="phone">
+      <div class="loading" id="loading" aria-live="polite"><span class="spin"></span><span id="loading-msg">Loading the rooms</span><button type="button" id="retry" hidden>Try again</button></div>
+    </div></div>
+    <div class="under">
+      <span class="now" id="now" aria-live="polite"></span>
+      <button class="open" id="open" type="button" title="Plays the lid opening without the swipe (review only)">Replay the lid</button>
+    </div>
+  </section>
+</main>
+<script src="jewel/data.js"></script>
+<script src="jewel/preload.js"></script>
+<script src="host.js"></script>
+</body>
+</html>
