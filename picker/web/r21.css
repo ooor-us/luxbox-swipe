@@ -1,0 +1,20 @@
+/* web-home round 21 (room chat): the first load. The room's still (tools/stills.mjs) sits exactly on the room's frame
+   (web.js placeStill sets --s21*; a frame mask goes on .s21in, over the page's colour). The live room appears under it at
+   once when the page is ready (its first fitted frame is on screen) and the still fades out over 0.4 s, a straight
+   crossfade between the two finished pictures, so nothing dips or flashes. While the web-home chat's r18.js still holds
+   the room (body.r21wait, until the engine's __roomLive), the still stays. body.s21 (html.r21 is the page's own). ?r21=0: off. */
+.s21 .pwrap { left: var(--s21l, 0px) !important; top: var(--s21t, 0px) !important; width: var(--s21w, 100%) !important; height: var(--s21h, 100%) !important;
+  right: auto !important; bottom: auto !important; background: none; will-change: opacity;
+  transition: opacity .4s cubic-bezier(.33, 0, .2, 1), visibility 0s linear .4s; }
+.s21 .poster, html.r21 body.s21 .pwrap .s21in .poster { opacity: 1 !important; transition: none !important; background-size: 100% 100%; }   /* the layers below fade, not the picture */
+.s21 .room { transition: none !important; }
+.s21.ready:not(.r21wait) .pwrap { opacity: 0; visibility: hidden; }
+.s21 .s21in { position: absolute; inset: 0; overflow: hidden; }
+/* r21 critics: the still and its edge-tone backing (::before, unmasked under the masked .s21in) show only together, once
+   the picture is decoded: at 1 % for a few frames first (its tiles rastered, so the fade never shows a low-res blur), then
+   fully, with the page's .35 s fade, and never before the page's step 1 (body.r21a): dark ground -> still, nothing between */
+.s21 .pwrap::before { content: ''; position: absolute; inset: 0; background: var(--s21bg, transparent); }
+.s21 .pwrap::before, .s21 .s21in { opacity: 0; }
+.s21 .pwrap.s21ok::before, .s21 .pwrap.s21ok .s21in { opacity: .01; transition: none; }
+.s21 .pwrap.s21ok.s21on::before, .s21 .pwrap.s21ok.s21on .s21in { opacity: 1; transition: opacity .35s ease-out; }
+html.r21 body.s21:not(.r21a) .pwrap.s21on::before, html.r21 body.s21:not(.r21a) .pwrap.s21on .s21in { opacity: .01; transition: none; }

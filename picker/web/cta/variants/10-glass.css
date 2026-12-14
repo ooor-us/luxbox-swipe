@@ -1,0 +1,39 @@
+/* 10 · Glass: completely still. A pane of lightly smoked glass: the screen behind it shows through,
+   blurred; a specular highlight along the top, light refracted along the bottom edge and at both
+   ends, the liquid-glass rim of the other boxes a little brighter. The smoke is just enough for the
+   white label to read on the light Glass Box screen. */
+
+.cta[data-v="tier-glass"] {
+  --t-2: #ffffff;          /* edge glow */
+  --t-drop: rgba(30, 38, 52, 0.35);
+  --t-label-shadow: rgba(20, 26, 38, 0.6);
+  --base:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06) 52%, rgba(255, 255, 255, 0.12)),
+    rgba(66, 78, 96, 0.34);
+  --glow: 34%;
+}
+.cta[data-v="tier-glass"] .cta-body {
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+}
+/* light bent by the pane: brighter along the bottom inner edge and at both rounded ends */
+.cta[data-v="tier-glass"] .gs-refract {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(190px 16px at 58% 104%, rgba(255, 255, 255, 0.38), transparent 75%),
+    radial-gradient(26px 34px at 0% 50%, rgba(255, 255, 255, 0.26), transparent 80%),
+    radial-gradient(26px 34px at 100% 50%, rgba(255, 255, 255, 0.22), transparent 80%);
+}
+/* the specular highlight: a soft bright band along the top, strongest on the left, and a faint
+   diagonal reflection across the pane */
+.cta[data-v="tier-glass"] .gs-spec {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(150px 11px at 30% -2%, rgba(255, 255, 255, 0.62), transparent 80%),
+    linear-gradient(112deg, transparent 60%, rgba(255, 255, 255, 0.16) 66%, rgba(255, 255, 255, 0.05) 71%, transparent 76%),
+    linear-gradient(112deg, transparent 78%, rgba(255, 255, 255, 0.1) 81%, transparent 85%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 38%);
+}
+.cta[data-v="tier-glass"] .tr-glass::before { opacity: 1; }

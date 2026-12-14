@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Opening</title>
+<script>
+// Demo only: nothing leaves this page for an API. Any fetch to /api/ or to another site (the client's analytics, a stray
+// call) is answered here with an empty 204 and logged; XHR, beacons, sockets and event streams are refused.
+(function () {
+  var f = window.fetch.bind(window), FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+  window.__blocked = [];
+  // allowed: this page's own origin, outside /api/, and the two font hosts
+  function refused(url) {
+    try { var u = new URL(url, location.href); if (u.protocol === 'data:' || u.protocol === 'blob:') return false;
+      return (u.origin !== location.origin && FONTS.indexOf(u.origin) < 0) || /(^|\/)api\//.test(u.pathname); } catch (e) { return true; }
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || String(input);
+    if (refused(url)) { window.__blocked.push(url); return Promise.resolve(new Response(null, { status: 204 })); }
+    return f(input, init);
+  };
+  var open = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (m, url) {
+    if (refused(String(url))) { window.__blocked.push(String(url)); throw new Error('demo: request refused'); }
+    return open.apply(this, arguments);
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function (u) { window.__blocked.push(String(u)); return true; };
+  var dead = function (u) { window.__blocked.push(String(u)); return { close: function () {}, send: function () {}, addEventListener: function () {}, removeEventListener: function () {} }; };
+  window.WebSocket = dead;
+  window.EventSource = dead;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Geist+Mono:wght@100..900&family=Figtree:wght@500&display=swap">
+<link rel="stylesheet" href="dist/opening.css">
+<style>
+  /* the frame is see-through until the modal draws its own ground */
+  html, body { background: transparent !important; margin: 0; }
+  /* the client's sans is one Medium cut used at every weight (index.css); its stand-in here is Figtree 500, also one cut,
+     never thickened by the browser */
+  html { font-synthesis-weight: none; }
+  :root { --font-serif: "Cormorant Garamond", serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="dist/opening.js"></script>
+</body>
+</html>

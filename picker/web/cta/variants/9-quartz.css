@@ -1,0 +1,23 @@
+/* 9 · Quartz: completely still. The client's reference (pastel rose light through glass) itself: the
+   material is a strip of a redraw of it (assets/quartz-light.svg, made by tools/quartz-light.js):
+   soft thin rays slanting down to the right, quiet iridescent glints, milky haze. A rose text shadow
+   keeps the white label legible. */
+
+.cta[data-v="tier-quartz"] {
+  --t-2: #ffe4ec;          /* edge glow */
+  --t-drop: rgba(150, 50, 84, 0.4);
+  --t-label-shadow: rgba(150, 44, 80, 0.75);
+  --base: #ee9fb3;
+  --glow: 26%;
+}
+/* the material fills the pill: nothing behind it to blur */
+.cta[data-v="tier-quartz"] .cta-body {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.cta[data-v="tier-quartz"] .qz-light {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/quartz-light.svg") 0 0 / 100% 100% no-repeat;
+}
+.cta[data-v="tier-quartz"] .tr-glass::before { opacity: 0.75; }

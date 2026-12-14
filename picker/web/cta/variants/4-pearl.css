@@ -1,0 +1,34 @@
+/* 4 · Pearl: the entry box, completely still. A pearl's orient: soft pastel gradients (blush,
+   peach, mint, ice, lilac) melting into each other across milky pearl glass, with no lines at all,
+   and a white luster on top. Whiter and brighter than at first (user, 2026-11-26): a lighter,
+   milkier body, the pastels livelier, a white sheen over the upper half and a whiter edge. */
+
+.cta[data-v="tier-pearl"] {
+  --t-2: #fff6fa;          /* white with a breath of blush: edge glow */
+  --t-drop: rgba(40, 32, 40, 0.4);
+  --t-label-shadow: rgba(36, 26, 38, 0.7);
+  --base: linear-gradient(180deg, rgba(152, 144, 156, 0.76), rgba(178, 170, 182, 0.7));
+  --glow: 42%;
+}
+
+/* orient: wide pastel bands blurred into one soft field (assets/pearl-nacre.svg), livelier */
+.cta[data-v="tier-pearl"] .pl-nacre {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/pearl-nacre.svg") 0 0 / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 1;
+  filter: saturate(1.45) brightness(1.12);
+}
+/* luster: a milky white sheen over the upper half and a bright highlight along the top, a soft shade
+   underneath so the label keeps its footing */
+.cta[data-v="tier-pearl"] .pl-luster {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(170px 28px at 30% 4%, rgba(255, 255, 255, 0.55), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0) 80%),
+    radial-gradient(260px 36px at 62% 112%, rgba(28, 20, 30, 0.3), transparent 72%);
+}
+
+.cta[data-v="tier-pearl"] .tr-glass::before { opacity: 0.9; }

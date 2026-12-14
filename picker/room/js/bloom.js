@@ -1,0 +1,18 @@
+import*as e from"three";const y="varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";function R(l,S,a){const D=a.has("bloomk")?+a.get("bloomk"):1.5,C=a.has("bloomth")?+a.get("bloomth"):.6,v=a.has("bloomr")?+a.get("bloomr"):1.3,s={type:e.HalfFloatType,colorSpace:e.LinearSRGBColorSpace,depthBuffer:!1,minFilter:e.LinearFilter,magFilter:e.LinearFilter},u=new e.WebGLRenderTarget(4,4,s),g=new e.WebGLRenderTarget(4,4,s),i=new e.WebGLRenderTarget(4,4,s),f=new e.WebGLRenderTarget(4,4,s),T=new e.Scene,F=new e.OrthographicCamera(-1,1,1,-1,0,1),b=new e.Mesh(new e.PlaneGeometry(2,2),null);b.frustumCulled=!1,T.add(b);const d=(r,o,c={})=>new e.ShaderMaterial({vertexShader:y,fragmentShader:r,uniforms:o,depthTest:!1,depthWrite:!1,...c}),m=d(`uniform sampler2D tSrc; uniform vec2 uTx; uniform float uExp, uTh, uCap; varying vec2 vUv;
+vec3 cap(vec3 c) { float m = max(c.r, max(c.g, c.b)); return c * min(1.0, uCap / max(m, 1e-4)); }
+void main() {
+  // four bilinear taps cover the 4x4 source texels under this 1/4-resolution pixel
+  vec3 c = cap(texture2D(tSrc, vUv + uTx * vec2(-1.0, -1.0)).rgb * uExp) + cap(texture2D(tSrc, vUv + uTx * vec2(1.0, -1.0)).rgb * uExp)
+         + cap(texture2D(tSrc, vUv + uTx * vec2(-1.0, 1.0)).rgb * uExp) + cap(texture2D(tSrc, vUv + uTx * vec2(1.0, 1.0)).rgb * uExp);
+  c *= 0.25;                                     // in exposed light: about 1.0 is where the tone curve nears white
+  float b = max(c.r, max(c.g, c.b)), kn = 0.5 * uTh;
+  float s = clamp(b - uTh + kn, 0.0, 2.0 * kn); s = s * s / (4.0 * kn + 1e-4);
+  gl_FragColor = vec4(c * max(s, b - uTh) / max(b, 1e-4), 1.0);
+}`,{tSrc:{value:null},uTx:{value:new e.Vector2},uExp:{value:1},uTh:{value:C},uCap:{value:a.has("bloomcap")?+a.get("bloomcap"):3}}),t=d(`uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
+void main() {   // 9-tap gaussian as 5 bilinear taps
+  vec3 c = texture2D(tSrc, vUv).rgb * 0.2270270;
+  c += (texture2D(tSrc, vUv + uDir * 1.3846154).rgb + texture2D(tSrc, vUv - uDir * 1.3846154).rgb) * 0.3162162;
+  c += (texture2D(tSrc, vUv + uDir * 3.2307692).rgb + texture2D(tSrc, vUv - uDir * 3.2307692).rgb) * 0.0702703;
+  gl_FragColor = vec4(c, 1.0);
+}`,{tSrc:{value:null},uDir:{value:new e.Vector2}}),x=d(`uniform sampler2D tA, tB; uniform float uK, uExp; varying vec2 vUv;
+void main() { vec3 c = (0.35 * texture2D(tA, vUv).rgb + 0.65 * texture2D(tB, vUv).rgb) * uK / uExp; gl_FragColor = vec4(c, 0.0); }`,{tA:{value:u.texture},tB:{value:i.texture},uK:{value:.22*D},uExp:{value:1}},{transparent:!0,blending:e.CustomBlending,blendEquation:e.AddEquation,blendSrc:e.OneFactor,blendDst:e.OneFactor,blendSrcAlpha:e.ZeroFactor,blendDstAlpha:e.OneFactor});let w=0,E=0;const n=(r,o)=>{b.material=r,l.setRenderTarget(o),l.render(T,F)};return{strength:()=>x.uniforms.uK.value,setGain(r){x.uniforms.uK.value=.22*D*r},apply(){const r=S.target,o=r.width,c=r.height;if(o!==w||c!==E){w=o,E=c;const p=Math.max(1,Math.round(o/4)),h=Math.max(1,Math.round(c/4));u.setSize(p,h),g.setSize(p,h),i.setSize(Math.max(1,p>>1),Math.max(1,h>>1)),f.setSize(Math.max(1,p>>1),Math.max(1,h>>1))}const U=S.uniforms.uExposure.value,M=l.autoClear;l.autoClear=!1,m.uniforms.tSrc.value=r.texture,m.uniforms.uTx.value.set(1/o,1/c),m.uniforms.uExp.value=U,n(m,u),t.uniforms.tSrc.value=u.texture,t.uniforms.uDir.value.set(v/u.width,0),n(t,g),t.uniforms.tSrc.value=g.texture,t.uniforms.uDir.value.set(0,v/u.height),n(t,u),t.uniforms.tSrc.value=u.texture,t.uniforms.uDir.value.set(v*1.5/i.width,0),n(t,f),t.uniforms.tSrc.value=f.texture,t.uniforms.uDir.value.set(0,v*1.5/i.height),n(t,i),x.uniforms.uExp.value=U,n(x,r),l.autoClear=M}}}export{R as createBloom};

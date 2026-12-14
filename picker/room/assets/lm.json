@@ -1,0 +1,46 @@
+{
+ "divisor": 24.0,
+ "encoding": "sRGB 8 bit, linear irradiance / divisor",
+ "files": {
+  "floor": {
+   "size": 1024,
+   "mean": [
+    0.3144,
+    0.3067,
+    0.2949
+   ],
+   "clipped": 0.0
+  },
+  "back": {
+   "size": 1024,
+   "mean": [
+    0.3049,
+    0.2941,
+    0.2781
+   ],
+   "clipped": 0.0
+  },
+  "left": {
+   "size": 1024,
+   "mean": [
+    0.2232,
+    0.2138,
+    0.1999
+   ],
+   "clipped": 0.0
+  },
+  "right": {
+   "size": 1024,
+   "mean": [
+    0.2949,
+    0.2859,
+    0.2729
+   ],
+   "clipped": 0.0
+  },
+  "contact": {
+   "size": 256,
+   "min": 8.802462252788246e-05
+  }
+ }
+}

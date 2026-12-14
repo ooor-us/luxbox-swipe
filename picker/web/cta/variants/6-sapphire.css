@@ -1,0 +1,57 @@
+/* 6 · Sapphire: light passing through glass, from the reference photo itself (assets/
+   sapphire-light.jpg): a strip of it recoloured onto a sapphire-blue ramp, the warm prism fringe
+   kept. Soft light curtains with fine streaks, a beam with a rainbow edge, a crisp crescent of
+   light. A WebGL shader in variants/6-sapphire.js moves the light itself: the beams creep, bend,
+   breathe, disperse into rainbow edges and carry waves of light. The rim shimmers (css/tiers.css
+   .tr-shim): blues flow round the edge while pale highlights travel the other way. */
+
+.cta[data-v="tier-sapphire"] {
+  --t-2: #9cc2ff;          /* edge glow */
+  --t-drop: rgba(4, 20, 90, 0.7);
+  --t-label-shadow: rgba(4, 18, 80, 0.9);
+  --base: #2c5fe0;
+  --glow: 16%;
+  /* the shimmering rim: deep to ice blue, pale blue highlights */
+  --sh-1: #163fae; --sh-2: #3d70e0; --sh-3: #9cc2ff; --sh-4: #1d48b8; --sh-5: #cfe0ff; --sh-6: #4a7ff0;
+  --sh-hi: #eef4ff;
+  --sh-flow-t: 10s;
+  --sh-glint-t: 6.5s;
+}
+/* the photo fills the pill: nothing behind it to blur */
+.cta[data-v="tier-sapphire"] .cta-body {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- the light ---------- */
+
+/* the photo strip, still: what shows before the shader starts, or without WebGL */
+.cta[data-v="tier-sapphire"] .sp-light {
+  position: absolute;
+  left: -45px;
+  top: -15px;
+  width: 440px;
+  height: 90px;
+  background: url("../assets/sapphire-light.jpg") 0 0 / 100% 100% no-repeat;
+}
+/* the same bluer left side as the shader gives, for when the still texture is what shows
+   (stops at pill x 60 and 250, in this 440px-wide layer that starts at x -45) */
+.cta[data-v="tier-sapphire"] .sp-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(36, 76, 200, 0.5) 24%, rgba(36, 76, 200, 0) 67%);
+  mix-blend-mode: multiply;
+}
+/* the shader's canvas (.sp-gl.tr-gl, styled in css/tiers.css) sits over it: the light itself moves */
+
+/* The edge is one thing, not a frame: no dark depth band, no extra hairlines inside it.
+   The inner glow is only a faint wash, and the bevel keeps just a soft top highlight. */
+.cta[data-v="tier-sapphire"] .tr-glow {
+  box-shadow: inset 0 0 12px 1px rgba(110, 160, 255, 0.1);
+}
+.cta[data-v="tier-sapphire"] .tr-glass {
+  box-shadow: inset 0 1px 1px -0.5px rgba(205, 225, 255, 0.35);
+}
+.cta[data-v="tier-sapphire"] .tr-glass::before { display: none; }
+

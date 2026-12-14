@@ -1,0 +1,178 @@
+/* 3 · Variable blur (ref 3) + liquid-glass edge
+   Near-crisp colour forms (a sharp and a slightly soft copy crossfaded), an even
+   lighter purple glow along the inside edge, and a rim imitating liquid glass:
+   swaying specular arcs, a bevel, and a refraction band that magnifies the forms. */
+
+@property --lg {                 /* angle of the specular arcs on the rim */
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 290deg;
+}
+
+.cta[data-v="vblur"] {
+  --base: linear-gradient(180deg,
+    color-mix(in srgb, var(--t-deep) 90%, transparent),
+    color-mix(in srgb, var(--t-base) 45%, var(--t-deep)) 100%);
+}
+
+.cta[data-v="vblur"] .cta-body {
+  background: var(--base);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 32px -16px rgba(20, 4, 44, 0.75);
+}
+
+/* ---------- colour forms ---------- */
+
+.cta[data-v="vblur"] .v3-forms {
+  position: absolute;
+  inset: 0;
+  transition: filter 0.5s ease;
+}
+.cta[data-v="vblur"] .v3-form {
+  position: absolute;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+/* Both copies get a margin (--m) around the ellipse so the blur has room to
+   spread. The ellipse is painted in the content box: brightest right at its
+   boundary, fading inward. */
+.cta[data-v="vblur"] .v3-form > i {
+  position: absolute;
+  inset: calc(var(--m, 12px) * -1);
+  padding: var(--m, 12px);
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    transparent 62%,
+    color-mix(in srgb, var(--c) 50%, transparent) 86%,
+    var(--c) 100%) content-box;
+}
+.cta[data-v="vblur"] .v3-form > .sharp {
+  filter: blur(var(--blur-sharp, 0px));
+}
+.cta[data-v="vblur"] .v3-form > .soft {
+  filter: blur(var(--blur, 2px));
+  mix-blend-mode: plus-lighter;    /* sharp + soft add up to 100% across the crossfade */
+}
+
+/* f1: wide horizon arc, a little blurred, crisper on the left */
+.cta[data-v="vblur"] .f1 {
+  --c: var(--t-2);
+  --blur-sharp: 1.5px;
+  --blur: 5px;
+  left: -100px; top: 14px; width: 640px; height: 200px;
+  animation: v3-f1 8s ease-in-out infinite alternate;
+}
+.cta[data-v="vblur"] .f1 > .sharp {
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 60%);
+}
+.cta[data-v="vblur"] .f1 > .soft {
+  -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000 60%);
+  mask-image: linear-gradient(90deg, transparent 45%, #000 60%);
+}
+
+/* f2: smaller orchid lens dipping in from the top right, heavily blurred */
+.cta[data-v="vblur"] .f2 {
+  --c: var(--t-4);
+  --m: 34px;
+  --blur-sharp: 6px;
+  --blur: 12px;
+  left: 200px; top: -78px; width: 240px; height: 120px;
+  animation: v3-f2 6.5s ease-in-out infinite alternate;
+}
+.cta[data-v="vblur"] .f2 > .sharp {
+  -webkit-mask-image: linear-gradient(90deg, transparent 28%, #000 46%);
+  mask-image: linear-gradient(90deg, transparent 28%, #000 46%);
+}
+.cta[data-v="vblur"] .f2 > .soft {
+  -webkit-mask-image: linear-gradient(90deg, #000 28%, transparent 46%);
+  mask-image: linear-gradient(90deg, #000 28%, transparent 46%);
+}
+
+/* f3: hot core under the crisp edge, leans toward the knob */
+.cta[data-v="vblur"] .f3 {
+  --c: var(--t-3);
+  left: 40px; top: 24px; width: 220px; height: 40px;
+  opacity: 0.8;
+  transform: translateX(calc(var(--p) * var(--travel) * 0.5));
+}
+.cta[data-v="vblur"] .f3 > .soft {
+  --blur: 6px;
+  background: radial-gradient(closest-side, var(--c), transparent) content-box;
+  mix-blend-mode: normal;
+  animation: v3-glow 5s ease-in-out infinite alternate;
+}
+
+@keyframes v3-f1 { from { transform: translate(-30px, 5px) scale(1, 0.94); } to { transform: translate(30px, -4px) scale(1.06, 1.04); } }
+@keyframes v3-f2 { from { transform: translate(24px, 4px) rotate(-5deg); } to { transform: translate(-40px, -2px) rotate(4deg); } }
+@keyframes v3-glow { from { opacity: 0.55; transform: translateX(-20px); } to { opacity: 1; transform: translateX(30px); } }
+
+/* ---------- liquid-glass edge ---------- */
+
+/* refraction band: the same forms, magnified, seen only in a 5px ring */
+.cta[data-v="vblur"] .v3-lens {
+  position: absolute;
+  inset: 0;
+  padding: 5px;
+  border-radius: inherit;
+  background: var(--base);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: brightness(1.3) saturate(1.15);
+}
+.cta[data-v="vblur"] .v3-lens > .v3-forms { transform: scale(1.08, 1.2); }
+
+/* even, lighter purple glow along the inside edge */
+.cta[data-v="vblur"] .v3-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 14px 3px color-mix(in srgb, var(--t-2) 50%, transparent),
+    inset 0 0 3px 1px color-mix(in srgb, var(--t-2) 55%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* rim: bevel highlights + specular arcs that sway around the edge */
+.cta[data-v="vblur"] .v3-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 1.5px 2px 1.5px -1px rgba(255, 255, 255, 0.8),
+    inset -1.5px -2px 1.5px -1px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+}
+.cta[data-v="vblur"] .v3-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--lg),
+    rgba(255, 255, 255, 0.95) 0deg,
+    rgba(255, 255, 255, 0.28) 28deg,
+    rgba(255, 255, 255, 0.1) 90deg,
+    rgba(255, 255, 255, 0.28) 152deg,
+    rgba(255, 255, 255, 0.75) 180deg,
+    rgba(255, 255, 255, 0.28) 208deg,
+    rgba(255, 255, 255, 0.1) 270deg,
+    rgba(255, 255, 255, 0.28) 332deg,
+    rgba(255, 255, 255, 0.95) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: v3-sway 6s ease-in-out infinite alternate;
+}
+@keyframes v3-sway { from { --lg: 270deg; } to { --lg: 320deg; } }
+
+/* ---------- knob, label, open state ---------- */
+
+.cta[data-v="vblur"] .cta-knob { box-shadow: 0 2px 8px rgba(12, 2, 30, 0.35); }
+.cta[data-v="vblur"] .cta-label { text-shadow: 0 1px 8px rgba(12, 2, 30, 0.5); }
+.cta[data-v="vblur"].is-done .v3-forms { filter: brightness(1.4); }
