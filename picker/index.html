@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head><script>const q0=new URL(location.href);if(!q0.searchParams.has('nav'))q0.searchParams.set('nav','top');if(!q0.searchParams.has('picker'))q0.searchParams.set('picker','a3');history.replaceState(null,'',q0)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LuxBox · Luxury in every box</title>
+<link rel="icon" href="data:,">
+<script>/* nav=top (10 Dec, the team): the sidebar's places in the top bar, as in the Figma; the sidebar stays the default.
+   Set before the first paint, so neither layout shows for a frame */ if (/[?&]nav=top\b/.test(location.search)) { document.documentElement.classList.add('navtop');
+   var pk = (location.search.match(/[?&]picker=(a[234]?|b|c)\b/) || [])[1]; if (pk) document.documentElement.dataset.pk = pk; }</script>
+<script>/* round 4 (start speed): the room's still and its page's main files are fetched with D's own first bytes (the
+   frame's page would ask for them only after its own load); the still D's frame will pick */
+(function () { var k = new URLSearchParams(location.search).get('box'); if (!/^(glass|quartz|pearl|ruby|sapphire|emerald|amethyst|onyx|xmas)$/.test(k)) k = 'onyx';
+  var W = innerWidth, H = innerHeight, h = document.head;
+  var add = function (href, as, hi) { var l = document.createElement('link'); l.rel = 'preload'; l.as = as; l.href = href; if (hi) l.setAttribute('fetchpriority', 'high'); h.appendChild(l); };
+  // D's smaller, lower box is seen from higher up: the still its frame picks (measured at 16 screen sizes, round 4)
+  add('web/still-' + k + '-' + (W <= 760 ? 'p' : W <= 1100 ? 'd55' : H >= 880 ? 'd32' : H >= 790 ? 'd40' : H >= 740 ? 'd48' : 'd55') + '.avif', 'image', 1);
+  ['web/web.css', 'web/layouts.css', 'web/r18.css'].forEach(function (u) { add(u, 'style'); });
+  ['web/web.js', 'web/layouts.js', 'web/r18.js', 'web/still.js', 'web/poster.js'].forEach(function (u) { add(u, 'script'); }); })();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="d/d.css">
+</head>
+<body data-box="onyx">
+<!-- lux.box web home, prototype D "The Stage" (web-busy, 10 Dec). Demo data only: nothing here calls the client API.
+     The stage is the live room engine (web-home round 23, layout B3) in a same-origin frame with its own UI hidden;
+     this page draws D's UI around it. Every block maps to a real LuxBox feature (see box-refresh/friday/status). -->
+<a class="skip" href="#ctl">Skip to the box</a>
+
+<aside class="side" aria-label="Site">
+  <a class="logo" href="https://www.lux.box/" aria-label="LuxBox home">LUX BOX</a>
+  <nav class="snav" aria-label="Main">
+    <a class="on" href="https://www.lux.box/" aria-current="page" data-i="box">Boxes</a>
+    <a href="https://www.lux.box/showroom" target="_blank" rel="noopener" data-i="watch">Showroom</a>
+    <a href="https://www.lux.box/vault" target="_blank" rel="noopener" data-i="vault">Vault</a>
+    <a href="https://www.lux.box/rewards" target="_blank" rel="noopener" data-i="gift">Rewards</a>
+    <a href="https://www.lux.box/vip" target="_blank" rel="noopener" data-i="gem">VIP</a>
+    <p class="more">More</p>
+    <a href="https://www.lux.box/support" target="_blank" rel="noopener" data-i="help">Support</a>
+    <a href="https://www.lux.box/provably-fair" target="_blank" rel="noopener" data-i="shield">Provably Fair</a>
+    <button data-i="book" data-demo="Tutorial replays the intro on the live site.">Tutorial</button>
+  </nav>
+  <div class="sfoot">
+    <div class="vol"><button class="mute" id="sndSide" aria-pressed="true" aria-label="Sound muted" data-i="mute"><span>Sound</span></button><input type="range" id="vol" min="0" max="100" value="0" aria-label="Sound volume"></div>
+    <button class="tog" id="flash" role="switch" aria-checked="true" data-i="spark" aria-label="Watches flash past before yours" title="Watches flash past before yours"><span>Flashes</span><i aria-hidden="true"></i></button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <a class="tlogo" href="https://www.lux.box/" aria-label="LuxBox home">LUX BOX</a>
+    <nav class="tnav" aria-label="Main">
+      <a class="on" href="https://www.lux.box/" aria-current="page">Boxes</a>
+      <a href="https://www.lux.box/showroom" target="_blank" rel="noopener">Showroom</a>
+      <a href="https://www.lux.box/vault" target="_blank" rel="noopener">Vault</a>
+      <a href="https://www.lux.box/rewards" target="_blank" rel="noopener">Rewards</a>
+      <a href="https://www.lux.box/provably-fair" target="_blank" rel="noopener">Provably Fair</a>
+    </nav>
+    <div class="unb"><span class="stk" id="ustk"></span><span class="ldot" aria-hidden="true"></span><span><b class="num" id="unbN">3,107</b> unboxed today</span></div>
+    <div class="sp"></div>
+    <div class="bal"><span class="k">Balance</span><b class="num" id="bal">$8,450</b><button class="dep" data-demo="Deposit opens the payment flow on the live site.">Deposit</button></div>
+    <div class="me">
+      <button class="ava" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu" aria-label="Account"><img src="img/avatar-crystal.png" alt=""></button>
+      <div class="menu" id="meMenu" role="menu" hidden>
+        <div class="mh"><img src="img/avatar-crystal.png" alt=""><div><b>Your account</b><span class="num">Balance $8,450</span></div></div>
+        <a role="menuitem" href="https://www.lux.box/account" target="_blank" rel="noopener">Account</a>
+        <a role="menuitem" class="tonly" href="https://www.lux.box/vip" target="_blank" rel="noopener">VIP</a>
+        <a role="menuitem" class="sonly" href="https://www.lux.box/vault" target="_blank" rel="noopener">Vault</a>
+        <a role="menuitem" class="sonly" href="https://www.lux.box/rewards" target="_blank" rel="noopener">Rewards</a>
+        <a role="menuitem" href="https://www.lux.box/standings" target="_blank" rel="noopener">Weekly Standings</a>
+        <a role="menuitem" class="sonly" href="https://www.lux.box/provably-fair" target="_blank" rel="noopener">Provably Fair</a>
+        <a role="menuitem" class="tonly" href="https://www.lux.box/support" target="_blank" rel="noopener">Support</a>
+        <button role="menuitem" class="tonly" data-demo="Tutorial replays the intro on the live site.">Tutorial</button>
+        <div class="tonly mflash" id="mflash"></div>
+        <hr>
+        <button role="menuitem" data-demo="Sign out happens on the live site.">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Boxes">
+    <iframe class="room" id="room" title="The box room" tabindex="-1" aria-hidden="true"></iframe>
+    <script>// round 4 (start speed): the room starts first, as soon as the parser reaches its frame (the fonts no longer block)
+    (function () { var k = new URLSearchParams(location.search).get('box'), ok = 'glass quartz pearl ruby sapphire emerald amethyst onyx xmas'.split(' ');
+      // web-d-speed: room settings (?r.<name>=) and the page's own test settings pass through to the room's page
+      var x = ''; new URLSearchParams(location.search).forEach(function (v, n) { if (/^r\.|^r2[0-9]/.test(n)) x += '&' + encodeURIComponent(n) + '=' + encodeURIComponent(v); });
+      // web-d-speed: D hides the room page's own panel, so its nine shader buttons (a WebGL context each, ~0.3 s of the
+      // start) are not built there (skipa); ?skipa=0 builds them as before
+      if (new URLSearchParams(location.search).get('skipa') !== '0') x += '&skipa=1';
+      document.getElementById('room').src = 'stage.html?layout=B3&r18=1&box=' + (ok.indexOf(k) >= 0 ? k : 'onyx') + x; })();</script>
+    <div class="vig" aria-hidden="true"></div>
+
+    <div class="boxrow" id="boxrow" role="listbox" aria-label="Choose a box"></div>
+
+    <div class="col l">
+      <section class="card maxp" id="maxp" aria-label="Max pull"></section>
+      <section class="card odds" aria-label="Odds">
+        <div class="ch"><span class="cap">Odds · <span id="oddsStyle">Normal</span></span><button class="lnk" data-modal="odds">View odds</button></div>
+        <div class="obar" id="obar"></div>
+        <div class="olist" id="olist"></div>
+      </section>
+      <section class="card rew" aria-label="Season 1 Rewards">
+        <div class="ch"><b>Season 1 Rewards</b><span class="num gold">$5</span></div>
+        <p class="dim">$85 more to your next $5</p>
+        <div class="qbar"><i style="width:66%"></i></div>
+      </section>
+      <section class="card vault" aria-label="Your vault">
+        <div class="ch"><span class="cap">Vault value</span><b class="num">$9,039</b></div>
+        <div id="vlt"></div>
+      </section>
+    </div>
+
+    <div class="col r">
+      <section class="card feed" aria-label="Recent wins">
+        <div class="ch"><span class="cap"><span class="ldot" aria-hidden="true"></span>Recent wins · <span id="feedBox">Onyx</span></span>
+          <button class="sndb" id="snd" aria-pressed="false" aria-label="Win sounds off" title="Win sounds (off)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button></div>
+        <ol class="flist" id="flist" aria-live="off"></ol>
+      </section>
+      <section class="card stand" aria-label="Weekly Standings">
+        <div class="ch"><span class="cap">Weekly Standings</span><a class="lnk" href="https://www.lux.box/standings" target="_blank" rel="noopener">Top 10 win a box</a></div>
+        <ol class="slist" id="slist"></ol>
+      </section>
+    </div>
+
+    <div class="ctl" id="ctl">
+      <div class="nm">
+        <button class="arr" id="prev" aria-label="Previous box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+        <h1 id="name"><span>Onyx Box</span></h1>
+        <button class="arr" id="next" aria-label="Next box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      </div>
+      <dl class="st">
+        <div><dt>Min value</dt><dd class="num" id="vmin">$625</dd></div>
+        <div><dt>Max value</dt><dd class="num max" id="vmax">$575,000</dd></div>
+        <div class="sty"><dt>Box Style</dt><dd><button id="styBtn" aria-haspopup="listbox" aria-expanded="false"><span id="styT">Normal</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button></dd>
+          <div class="pop" id="styPop" role="listbox" aria-label="Box Style" hidden></div></div>
+        <div><dt>Sell back</dt><dd class="num">90%</dd></div>
+        <div><dt>Odds</dt><dd><button class="lnk big" data-modal="odds">View odds</button></dd></div>
+      </dl>
+      <p class="bb tonly" id="bb">Guaranteed 101% buyback</p>
+      <div class="qtyrow">
+        <span class="qmat" id="qmat" aria-hidden="true"></span>
+        <div class="qty" role="radiogroup" aria-label="How many boxes" id="qty"></div>
+        <span class="newtag">New</span>
+      </div>
+      <div class="obtn-wrap" id="obw">
+        <button class="obtn" id="open"><span class="mat" id="mat" aria-hidden="true"></span><span class="glow" aria-hidden="true"></span><span class="shine" aria-hidden="true"></span>
+          <span class="l1"><span id="oW">Open</span><span class="dt">·</span><span class="pr num" id="oP">$2,500</span></span>
+          <span class="l2" id="oL2" hidden></span></button>
+      </div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </section>
+
+  <section class="inside" aria-labelledby="insH">
+    <div class="ih"><h2 id="insH">What’s inside</h2><span class="dim">Odds are for the whole band, never a single watch. Watches and odds change with box style.</span>
+      <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="All Brands" aria-label="Brand" autocomplete="off"></label></div>
+    <div class="bands" id="bands" role="tablist" aria-label="Payout bands"></div>
+    <div class="cgrid" id="cgrid"></div>
+    <button class="viewall" id="viewall" aria-expanded="false"><span>View all</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+  </section>
+
+  <footer class="foot">
+    <a class="lg" href="https://www.lux.box/">LUX BOX</a><span>Authenticated timepieces, sold by sealed allocation.</span>
+    <nav aria-label="Footer"><a href="https://www.lux.box/support" target="_blank" rel="noopener">Support</a><a href="https://www.lux.box/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://www.lux.box/terms" target="_blank" rel="noopener">Terms</a><a href="https://www.lux.box/provably-fair" target="_blank" rel="noopener">Provably Fair</a><button data-demo="Tutorial replays the intro on the live site.">Tutorial</button></nav>
+  </footer>
+  <p class="fine">© 2026 Dasein Lab Inc. Over 18s only. Every allocation is verifiable. Design prototype with demo data: no real balance, no real openings, nothing is charged.</p>
+</div>
+
+<div class="modal" id="odds" role="dialog" aria-modal="true" aria-labelledby="oddsT" hidden>
+  <div class="mbg" data-close></div>
+  <div class="msheet">
+    <div class="mh2"><h3 id="oddsT">Choose Your Box Style</h3><button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="dim">Compare the published payout profiles before opening.</p><p class="dim" id="oddsSub"></p>
+    <table class="otab"><tbody id="oddsB"></tbody></table>
+    <p class="fine2">Band odds and ranges as lux.box publishes them today; the watches are a demo sample. Every roll is provably fair.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="navcmp" role="group" aria-label="Compare layouts (review only)"><span>Layout</span><a id="cmpSide" href="?">Sidebar</a><a id="cmpTop" href="?nav=top">Top bar</a></div>
+<script src="d/watches.js"></script>
+<script src="d/d.js"></script>
+<script src="d/open/hook.js" defer></script>
+</body>
+</html>
