@@ -9,12 +9,12 @@
 // Demo only: nothing leaves this page for an API. Any fetch to /api/ or to another site (the client's analytics, a stray
 // call) is answered here with an empty 204 and logged; XHR, beacons, sockets and event streams are refused.
 (function () {
-  var f = window.fetch.bind(window), FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+  var f = window.fetch.bind(window);
   window.__blocked = [];
-  // allowed: this page's own origin, outside /api/, and the two font hosts
+  // allowed: this page's own origin, outside /api/
   function refused(url) {
     try { var u = new URL(url, location.href); if (u.protocol === 'data:' || u.protocol === 'blob:') return false;
-      return (u.origin !== location.origin && FONTS.indexOf(u.origin) < 0) || /(^|\/)api\//.test(u.pathname); } catch (e) { return true; }
+      return (u.origin !== location.origin) || /(^|\/)api\//.test(u.pathname); } catch (e) { return true; }
   }
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || String(input);
@@ -32,20 +32,31 @@
   window.EventSource = dead;
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Geist+Mono:wght@100..900&family=Figtree:wght@500&display=swap">
-<link rel="stylesheet" href="dist/opening.css">
+<link rel="stylesheet" href="host/field-host.css">
 <style>
+  @font-face { font-family: "Cormorant Garamond"; src: url("../../shared/ui/fonts/CormorantGaramond.woff2") format("woff2"); font-display: swap; }
   /* the frame is see-through until the modal draws its own ground */
   html, body { background: transparent !important; margin: 0; }
   /* the client's sans is one Medium cut used at every weight (index.css); its stand-in here is Figtree 500, also one cut,
      never thickened by the browser */
   html { font-synthesis-weight: none; }
   :root { --font-serif: "Cormorant Garamond", serif; }
+  /* round 2: while the box opens in D's room the modal has no ground of its own (the room and the light layer show
+     through); when the result takes over, its ground comes up over the light */
+  .fixed.inset-0.z-50.bg-ink-950, .fixed.inset-0.z-50.bg-ink-950 > .bg-ink-900 { transition: background-color .75s cubic-bezier(.3, 0, .2, 1); }
+  html.r2s .fixed.inset-0.z-50.bg-ink-950, html.r2s .fixed.inset-0.z-50.bg-ink-950 > .bg-ink-900 { background-color: transparent !important; transition: none; }
+  /* round 2: this opening has already shown, lit and shone the watch. The result screen's own reveal (lights down,
+     the strike, rings, a sheen) would be a second one in another colour, during the glide: its light simply fades
+     in under the glide instead, and the watch keeps its brightness */
+  html.r2l .reveal-piece-elevated, html.r2l .reveal-piece-exceptional, html.r2l .reveal-sweep, html.r2l .reveal-ring { animation: none !important; }
+  html.r2l .fixed.inset-0.z-50.bg-ink-950, html.r2l .fixed.inset-0.z-50.bg-ink-950 > .bg-ink-900 { transition: background-color 1.35s cubic-bezier(.45, 0, .25, 1) 0.05s; }
+  html.r2l .reveal-bloom, html.r2l .reveal-fade { animation: reveal-fade 0.85s cubic-bezier(.4, 0, .3, 1) backwards !important; animation-delay: 0ms !important; }
+  html.r2l .reveal-rays { animation: reveal-fade 0.95s cubic-bezier(.4, 0, .3, 1) backwards, reveal-rays-turn 48s linear infinite !important; animation-delay: 0ms, 0ms !important; }
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script type="module" src="dist/opening.js"></script>
+<script src="field.js"></script>
+<script type="module" src="host/field-host.js"></script>
 </body>
 </html>
