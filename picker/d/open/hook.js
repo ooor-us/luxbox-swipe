@@ -70,7 +70,7 @@
   function load() {
     if (ready) return ready;
     frame = document.createElement('iframe');
-    frame.id = 'dOpening'; frame.title = 'Opening'; frame.src = 'd/open/opening.html?v=cinema1&web=1';
+    frame.id = 'dOpening'; frame.title = 'Opening'; frame.src = 'd/open/opening.html?v=wave2&web=1';
     frame.setAttribute('allow', 'autoplay');
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:transparent;visibility:hidden;pointer-events:none;color-scheme:dark';
     document.body.appendChild(frame);
@@ -110,15 +110,6 @@
     if (on && clicks) frame.focus();
   }
 
-  let curtain;
-  function frameCurtain(on) {
-    if (curtain) { curtain.remove(); curtain = null; }
-    if (!on) return;
-    curtain = document.createElement('div');
-    curtain.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147482999;background:radial-gradient(ellipse at 50% 46%,#d89a5155,#190e08 83%)';
-    document.body.appendChild(curtain);
-    curtain.animate([{opacity:0},{opacity:1}], {duration:260,fill:'both'});
-  }
   window.DOpen = {
     open(o) {
       if (busy) return true;
@@ -128,10 +119,7 @@
       // pressed before the opening's code has arrived: its dark ground at once, as the client's loading screen
       const inRoom = OPV !== 'r1' && o.qty === 1;
       const isField = field && o.qty === 1;
-      if (isField) {
-        frameCurtain(true);
-        room(false);
-      }
+      if (isField) room(false);
       // (round 2 has no dark ground, but the page is covered all the same: no second press, no swipe to another box)
       const my = ++runNo;
       load(); if (!live) { frame.style.background = inRoom ? 'transparent' : '#0b0c0e'; show(true); }
@@ -140,7 +128,7 @@
       let gaveUp = false;
       const wait = live ? 0 : setTimeout(() => {
         if (live) return;
-        if (isField) { frameCurtain(false); room(true); } gaveUp = true; busy = false; show(false); frame.remove(); frame = null; ready = null;
+        if (isField) room(true); gaveUp = true; busy = false; show(false); frame.remove(); frame = null; ready = null;
         note('The opening could not load. Nothing was charged. Try Open again.');
       }, 20000);
       load().then((op) => {
@@ -170,13 +158,14 @@
             if (typeof o.done === 'function') o.done(r);
           },
         });
-        if (isField) { frameCurtain(false); if (!started) room(true); }
+        if (isField && !started) room(true);
         if (!started) { busy = false; show(false); return; }
         // charged as the opening starts (the client's startRoll): D's top bar is under the modal, already showing it
         balance = Math.round((balance - o.box.p * o.qty) * 100) / 100; showBalance();
         // round 2 plays in the room, which keeps drawing until the light covers it
         r2 = !isField && !!op.r2;
         show(true); if (!r2) room(false);
+        if(isField)frame.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in-out'});
       });
       return true;
     },

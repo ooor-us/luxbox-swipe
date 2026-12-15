@@ -86,7 +86,7 @@
       // web-d-speed: D hides the room page's own panel, so its nine shader buttons (a WebGL context each, ~0.3 s of the
       // start) are not built there (skipa); ?skipa=0 builds them as before
       if (new URLSearchParams(location.search).get('skipa') !== '0') x += '&skipa=1';
-      document.getElementById('room').src = 'stage.html?v=cinema1&layout=B3&r18=1&box=' + (ok.indexOf(k) >= 0 ? k : 'onyx') + x; })();</script>
+      document.getElementById('room').src = 'stage.html?v=wave2&layout=B3&r18=1&box=' + (ok.indexOf(k) >= 0 ? k : 'onyx') + x; })();</script>
     <div class="vig" aria-hidden="true"></div>
 
     <div class="boxrow" id="boxrow" role="listbox" aria-label="Choose a box"></div>
@@ -179,7 +179,7 @@
 <div class="navcmp" role="group" aria-label="Compare layouts (review only)"><span>Layout</span><a id="cmpSide" href="?">Sidebar</a><a id="cmpTop" href="?nav=top">Top bar</a></div>
 <script src="d/watches.js"></script>
 <script src="d/d.js?v=2"></script>
-<script src="d/open/hook.js?v=cinema1" defer></script>
+<script src="d/open/hook.js?v=wave2" defer></script>
 <script src="d/open/profile.js" defer></script>
 </body>
 </html>
