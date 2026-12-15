@@ -70,7 +70,7 @@
   function load() {
     if (ready) return ready;
     frame = document.createElement('iframe');
-    frame.id = 'dOpening'; frame.title = 'Opening'; frame.src = 'd/open/opening.html?v=field1';
+    frame.id = 'dOpening'; frame.title = 'Opening'; frame.src = 'd/open/opening.html?v=cinema1&web=1';
     frame.setAttribute('allow', 'autoplay');
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:transparent;visibility:hidden;pointer-events:none;color-scheme:dark';
     document.body.appendChild(frame);

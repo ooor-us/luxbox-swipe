@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>LuxBox ring</title>
+<style>body{margin:0;background:#110e0b;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas></canvas>
+<script type="importmap">{"imports":{"three":"../shared/vendor/three/dist/three.module.js"}}</script>
+<script>
+  const params = new URLSearchParams(location.search);
+  window.ringDir = (params.get('ring')==='d' ? 'indirect/' : 'ring/') + (params.get('wide')==='1' ? 'wide/' : '');
+  if(params.get('ring')==='d' && params.get('sun')!=='0'){
+    for(const href of ['js/light.js','js/themes.js','js/winfrost.js','../shared/vendor/three/dist/three.module.js']){
+      const link=document.createElement('link');
+      link.rel='modulepreload';link.href=href;document.head.appendChild(link);
+    }
+  }
+  window.ringPreview=ringDir+'start.webp'+(params.get('ring')==='d'?'?v=2':'');
+  document.write('<link rel="preload" as="image" href="'+ringPreview+'"><script src="'+ringDir+'curve.js"><\/script>');
+</script>
+<script src="js/fast-ring.js"></script>

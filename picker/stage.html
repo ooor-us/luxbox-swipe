@@ -434,7 +434,7 @@ window.STILLS = {"quartz":{"v":{"d48":{"oy":-0.48,"w":3990,"h":1672,"box":[1739,
   // round 18: the room fixes are for the layout versions; the default page (round 10) keeps its room as it was (?r18=1 tries them there)
   if (!R18) for (const [k, v] of [['glintclip', '0'], ['sweeps', '1'], ['onyxedge', '0'], ['glide', '1'], ['xfade', '0'], ['lazywait', '600'], ['r19', '0']]) if (!RQ.has(k)) RQ.set(k, v);   // round 19: the sharpness pass (MSAA, native DPR, shadow) on the layout versions only
   if (R18 && !R21) RQ.set('r21', '0');   // r21: the room's own first-load path off with the page's
-  const ROOM = Q.get('room') || 'room/?' + RQ.toString();
+  const ROOM = Q.get('room') || (new URLSearchParams(parent.location.search).get('opv')==='r2'?'room/?':'ring/fast.html?ring=d&wide='+(parent.innerWidth>=1000&&parent.innerHeight>=1000?1:0)+'&') + RQ.toString();
   // the frame is centred on the stage (between rail and panel) and wide enough to cover the hero, so the camera looks
   // at the box straight on (no sideways pan: the box faces the lens as on the app's home)
   let fx0 = 0;
@@ -533,7 +533,9 @@ window.STILLS = {"quartz":{"v":{"d48":{"oy":-0.48,"w":3990,"h":1672,"box":[1739,
     if (web.holdMotion) { web.holdMotion(true); clearTimeout(layout.hold); layout.hold = setTimeout(() => web && web.holdMotion && web.holdMotion(false), 1500); }
     if (!phone()) centreFrame(b.x); else { fx0 = 0; Object.assign(frame.style, { left: '0px', width: '100%' }); if (LAY && LAY.staged) LAY.staged(0, hero.clientWidth); if (LAY) frame.style.height = Math.round(b.top + b.bottom) + 'px'; }   // round 11: on phones the frame is centred on the box too (a long pan showed the floor's near edge)
     let ax = b.x - fx0, ay = (b.top + b.bottom) / 2;
-    for (let it = 0; it < 7 && my === fitting; it++) {
+    if(web.ring){
+      const t=want(b,web.aspect);web.fit(t.cx-fx0,t.cy,t.h);await frames(2);if(my!==fitting)return;
+    }else for (let it = 0; it < 7 && my === fitting; it++) {
       web.setFrame({ x: ax, y: ay, fov }); await frames(3); if (my !== fitting) return;
       const r = web.boxRect(); if (!r || !isFinite(r.x0)) continue;
       const h = r.y1 - r.y0, t = want(b, (r.x1 - r.x0) / h), k = t.h / h;
@@ -541,7 +543,7 @@ window.STILLS = {"quartz":{"v":{"d48":{"oy":-0.48,"w":3990,"h":1672,"box":[1739,
       const dx = t.cx - fx0 - (r.x0 + r.x1) / 2, dy = t.cy - (r.y0 + r.y1) / 2; ax += dx; ay += dy;
       if (R21 && Math.abs(k - 1) <= 0.004 && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) break;   // r21: fitted to 1/20 px (was always 7 rounds of 3 frames: ~2.5 s on a cold load)
     }
-    web.setFrame({ x: ax, y: ay, fov }); await frames(3);
+    if(!web.ring){web.setFrame({ x: ax, y: ay, fov }); await frames(3)}
     const r0 = web.boxRect(); if (!r0) return; const pad = 18, r = { ...r0, x0: r0.x0 + fx0, x1: r0.x1 + fx0 };
     Object.assign(hit.style, { left: r.x0 - pad + 'px', top: r.y0 - pad + 'px', width: r.x1 - r.x0 + 2 * pad + 'px', height: r.y1 - r.y0 + 2 * pad + 'px' });
     putLabel((r.x0 + r.x1) / 2, r.y1);
