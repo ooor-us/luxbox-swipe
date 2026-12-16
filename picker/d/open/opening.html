@@ -49,15 +49,48 @@
      the strike, rings, a sheen) would be a second one in another colour, during the glide: its light simply fades
      in under the glide instead, and the watch keeps its brightness */
   html.r2l .reveal-piece-elevated, html.r2l .reveal-piece-exceptional, html.r2l .reveal-sweep, html.r2l .reveal-ring { animation: none !important; }
-  html.r2l .fixed.inset-0.z-50.bg-ink-950, html.r2l .fixed.inset-0.z-50.bg-ink-950 > .bg-ink-900 { transition: background-color 1.35s cubic-bezier(.45, 0, .25, 1) 0.05s; }
-  html.r2l .reveal-bloom, html.r2l .reveal-fade { animation: reveal-fade 0.85s cubic-bezier(.4, 0, .3, 1) backwards !important; animation-delay: 0ms !important; }
-  html.r2l .reveal-rays { animation: reveal-fade 0.95s cubic-bezier(.4, 0, .3, 1) backwards, reveal-rays-turn 48s linear infinite !important; animation-delay: 0ms, 0ms !important; }
+  html.fieldGlide .fixed.inset-0.z-50.bg-ink-950,
+  html.fieldGlide .fixed.inset-0.z-50.bg-ink-950 > .bg-ink-900 { background-color:transparent!important }
+  /* Flatten decorative paint only in the single-box result. Cold rasterization
+     of gradients, filters and the SVG paint server blocked WebGL setup. */
+  html.r2l .fixed.inset-0.z-50.bg-ink-950,
+  html.r2l .fixed.inset-0.z-50.bg-ink-950 > .bg-ink-900 { transition:none }
+  html.r2l .reveal-bloom, html.r2l .reveal-fade {
+    animation:reveal-fade .72s ease-out backwards !important;
+  }
+  html.r2l .reveal-rays, html.r2l .reveal-sweep, html.r2l .reveal-ring { display:none }
+  html.r2l .z-20 circle[stroke^="url"] { stroke:#fff7bc }
+  html.r2l [role=dialog] > .overflow-clip *,
+  html.r2l [role=dialog] > .overflow-clip *::before,
+  html.r2l [role=dialog] > .overflow-clip *::after {
+    box-shadow:none!important;
+    filter:none!important;
+    backdrop-filter:none!important;
+    background-image:none!important;
+    mask-image:none!important;
+    text-shadow:none!important;
+  }
+  html.r2l .figure-sheen, html.r2l [style*="background-clip: text"] {
+    color:#ffebbe!important;
+    -webkit-text-fill-color:#ffebbe!important;
+  }
+  html.r2l [role=dialog] > .overflow-clip .reveal-bloom {
+    opacity:.42;
+    background-color:rgb(var(--reveal-light)/.88)!important;
+    mask-image:url(halo.png)!important;
+    mask-size:100% 100%;
+  }
+  html.r2l .btn-main {background-color:rgb(var(--reveal-light,180 160 110)/.48)!important}
+  html.r2l .btn-secondary {background-color:#ffffff18!important}
+  @media (prefers-reduced-motion: reduce) {
+    html.r2l .reveal-bloom, html.r2l .reveal-fade { animation:none!important }
+  }
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="importmap">{"imports":{"three":"../../shared/vendor/three/dist/three.module.js","three/addons/":"../../shared/vendor/three/examples/jsm/"}}</script>
-<script src="field.js?v=wave2"></script>
-<script type="module" src="host/field-host.js"></script>
+<script src="field.js?v=wave9"></script>
+<script type="module" src="host/field-host.js?v=wave9"></script>
 </body>
 </html>

@@ -13,7 +13,8 @@
     if (!data.has(src)){
       const im=new Image();
       if(src.startsWith('dist/live/opening/'))im.fetchPriority='low';
-      im.src=src; im.decode().catch(()=>{});
+      im.src=src;
+      if(im.fetchPriority!=='low')im.decode().catch(()=>{});
       data.set(src,im);
     }
     return data.get(src);
@@ -25,7 +26,7 @@
   const prepared=new Map(),plates={};
   function warm(k){
     if(!colors[k]||prepared.has(k))return;
-    prepared.set(k,import('./cinema.js?v=wave2').then(async m=>({...await m.prepare(k),sparkles:m.sparkles})).catch(e=>{console.warn('Opening fallback',e);return null}));
+    prepared.set(k,import('./cinema.js?v=wave9').then(async m=>({...await m.prepare(k),sparkles:m.sparkles})).catch(e=>{console.warn('Opening fallback',e);return null}));
   }
   const warmHome=()=>warm(parent.document.body.dataset.box);
   if(!['r1','r2'].includes(new URLSearchParams(parent.location.search).get('opv'))){
@@ -41,7 +42,7 @@
     queue.sort((a,b)=>a[1]%2-b[1]%2);
     async function worker(){
       while(queue.length){
-        const [name,i]=queue.shift(),im=photo('dist/live/opening/v8/'+name+'/'+String(i).padStart(3,'0')+'.jpg');
+        const [name,i]=queue.shift(),im=photo('dist/live/opening/v8/'+name+'/'+String(i).padStart(3,'0')+'.webp');
         try{await im.decode();plates[name][i]=im}catch{}
       }
     }
@@ -53,7 +54,7 @@
       const {bg,rect}=inner.contentWindow.__web.capture(k);
       const a=outer.getBoundingClientRect(),b=inner.getBoundingClientRect(),sx=a.width/outer.offsetWidth,sy=a.height/outer.offsetHeight;
       const bounds=[a.left+b.left*sx,a.top+b.top*sy,b.width*sx,b.height*sy];
-      return {bg,bounds,x:bounds[0]+(rect.x0+rect.x1)*sx/2,y:bounds[1]+(rect.y0+rect.y1)*sy/2,height:(rect.y1-rect.y0)*sy}
+      return {bg,bounds,x:bounds[0]+(rect.x0+rect.x1)*sx/2,y:bounds[1]+(rect.y0+rect.y1)*sy/2,width:(rect.x1-rect.x0)*sx,height:(rect.y1-rect.y0)*sy}
     }catch{return null}
   }
   let previous;
@@ -226,7 +227,7 @@
       const size=Math.round(width>=1024?Math.min(576,height*.72):Math.min(368,width*.86,height*.5));
       return {left:(width-size)/2,top:height*.485-size/2,size}
     }
-    const rush=[0,.092,.203,.342,.521,.764,1.095,1.568];
+    const rush=[0,.058,.129,.218,.330,.472,.654,.892];
     let beats=[];
     // Preserve the latch, open lid, each watch and the final sparkle across a
     // blocked frame. Normal frames, including a fast-forward, use wall time.
@@ -236,22 +237,49 @@
       if(next>=0&&target>=beats[next+1])return beats[next];
       return target;
     }
+    // A soft gold sprite for motes that drift out in front of the narrow seam.
+    // Sample by elapsed time so speed-up and dropped frames keep the same paths.
+    const mote=document.createElement('canvas');
+    mote.width=mote.height=48;
+    const brush=mote.getContext('2d'),falloff=brush.createRadialGradient(24,24,0,24,24,24);
+    for(const [u,c] of [[0,'#fffce2'],[.11,'#ffe9a7'],[.25,'#ffc25288'],[.58,'#ffb54525'],[1,'#ff9b2800']])
+      falloff.addColorStop(u,c);
+    brush.fillStyle=falloff;brush.fillRect(0,0,48,48);
+    function seamDust(left,right,intensity){
+      if(t<1.73||t>3.03)return;
+      const span=Math.hypot(right[0]-left[0],right[1]-left[1]);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      ctx.translate((left[0]+right[0])/2,(left[1]+right[1])/2);
+      ctx.rotate(Math.atan2(right[1]-left[1],right[0]-left[0]));
+      const envelope=smooth(1.73,1.93,t)*(1-smooth(2.49,3.03,t));
+      for(let i=1;i<=220;i++){
+        const side=i%2?1:-1,seed=(i*.618034)%1;
+        const age=(t-1.73-.78*seed)/(.38+.45*((i*.3721)%1));
+        if(age<0||age>=1)continue;
+        const x=.096+.38*((i*.75488)%1)+age*(.02+.14*((i*.1273)%1));
+        const y=age*(.045+.21*((i*.431)%1))-.17*age*age+.012*age*Math.sin(i+age*7);
+        const size=span*(.012+.036*((i*.217)%1)**3);
+        ctx.globalAlpha=intensity*envelope*Math.sin(Math.PI*age)**.7*(.58+.35*Math.sin(13*age+i));
+        ctx.drawImage(mote,side*x*span-size/2,y*span-size/2,size,size);
+      }
+      ctx.restore()
+    }
     function eruption({latch,left,right,core,dive}){
       if(t<.51||calm)return;
       const intensity=.38+.124*tier,l=Math.exp(-(((t-1.11)/.17)**2));
-      const open=smooth(1.38,3.14,t),fly=smooth(2.52,3.42,t);
-      const X=mix(latch[0],core[0],fly),Y=mix(latch[1],core[1],fly);
-      const s=Math.min(width,height),r=s*(.16+.13*open+.52*dive);
-      const seam=smooth(1.03,1.82,t)*(1-smooth(2.38,2.85,t));
+      const s=Math.min(width,height);
+      seamDust(left,right,intensity);
+      // Two soft lips leave the gold lock clear. The moving mist owns the gap.
+      const seam=smooth(1.05,1.82,t)*(1-smooth(2.35,2.7,t));
       ctx.save();ctx.globalCompositeOperation='lighter';
-      glow(latch[0],latch[1],s*.15,'#ffd57f',l,.46);
-      glow(latch[0],latch[1],s*.21,'#fff2ce',l,.052);
-      ctx.globalAlpha=seam;ctx.shadowBlur=14;ctx.shadowColor='#ffc579';
-      stroke(left,right,'#ffe7ac',s*.003);
-      ctx.globalAlpha=1;
-      glow(X,Y,r*1.6,'#ffb869',intensity*open*.58,.35+.6*fly);
-      glow(X,Y,r,'#ffe6ad',open*.62,.12+.66*fly);
-      glow(X,Y,r*.55,'#fffbed',open*.74,.08+.65*fly);
+      glow(latch[0],latch[1],s*.095,'#ffd57f',l*.42,.36);
+      ctx.globalAlpha=seam*.65;ctx.shadowBlur=8;ctx.shadowColor='#ffc579';
+      for(const end of [left,right])stroke(end,end.map((v,i)=>mix(latch[i],v,.18)),'#ffe7ac',s*.0016);
+      ctx.restore();
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      const r=s*(.21+.53*dive),a=smooth(2.52,3.38,t);
+      glow(core[0],core[1],r*1.6,'#ffb869',intensity*a*.50,.65);
+      glow(core[0],core[1],r,'#fff2ca',a*.54,.72);
       ctx.restore()
     }
     const masks=new Map();
@@ -263,7 +291,7 @@
       return masks.get(img)
     }
     function reveal(backdropOnly=false){
-      const q=t-1.48, strength=.46+.105*tier;
+      const q=t-1.48;
       const fade=smooth(1.89,2.36,q),alpha=smooth(1.81,2.14,q);
       const X=width*.5,Y=height*.485,S=pieceRect().size;
       const spin=q-2.14, n=others.length;
@@ -273,15 +301,14 @@
       const pulse=spin>=0&&!calm?Math.exp(-(spin-rush[step])*10):0;
       const burst=calm?0:smooth(.04,.22,final)*(1-smooth(.22,.91,final));
       if(fade){
-        ctx.globalAlpha=fade;ctx.fillStyle='#100b09';ctx.fillRect(0,0,width,height);ctx.globalAlpha=1;
+        ctx.globalAlpha=fade;ctx.fillStyle='#080b12';ctx.fillRect(0,0,width,height);ctx.globalAlpha=1;
       }
       ctx.save();ctx.globalCompositeOperation='lighter';
-      glow(X,Y,Math.max(width,height)*.69,shine,alpha*(.24+.17*strength));
-      glow(X,Y,S*.87,shine,(.37+.17*pulse+.26*burst)*alpha);
-      glow(X,Y,S*.54,'#fff0c1',strength*(1-smooth(1.95,2.5,q))*alpha);
-      const haze=alpha*(1-smooth(-.04,.52,final));
-      glow(X,Y,S*1.5,'#feb85d',haze*.74);
-      glow(X,Y,S*.81,'#fff2d6',haze*.72);
+      const haze=alpha*(1-smooth(-.10,.32,final));
+      glow(X,Y,S*1.45,shine,haze*.38);
+      glow(X,Y,S*.84,'#fff1d2',haze*(.72+.12*pulse));
+      glow(X,Y,S*.87,'#45689a',alpha*(.53+.22*burst));
+      glow(X-S*.09,Y-S*.12,S*.53,'#bccfea',alpha*(.46+.16*burst),1.24);
       ctx.restore();
       if(!calm&&movie)movie.sparkles(ctx,plates,t,tier);
       if(!backdropOnly&&spin>=0&&shown?.naturalWidth){
@@ -291,10 +318,10 @@
         ctx.save();ctx.translate(X,Y);
         if(final>=0&&!calm)ctx.rotate(-.06*(1-out(final/.56)));
         if(final<0){
-          ctx.globalAlpha=.72*smooth(0,.085,spin);ctx.filter='blur(3px)';ctx.drawImage(silhouette(shown),-w/2,-h/2,w,h);
+          ctx.globalAlpha=.72*smooth(-.02,.035,spin);ctx.filter='blur(3px)';ctx.drawImage(silhouette(shown),-w/2,-h/2,w,h);
         }else{
           ctx.drawImage(shown,-w/2,-h/2,w,h);
-          ctx.save();ctx.scale(1,-.38);ctx.globalAlpha=.13*smooth(.0,.41,final);ctx.drawImage(shown,-w/2,-h*1.87,w,h);ctx.restore();
+
         }
         if(final>=0&&burst>0){
           const shineMask=silhouette(shown),c=shineMask.getContext('2d');
@@ -303,7 +330,7 @@
           const strip=c.createLinearGradient(line-180,0,line+90,155);
           for(const [pos,color] of [[0,'#000'],[.47,'#8894a8'],[.59,'#fff'],[1,'#000']])strip.addColorStop(pos,color);
           c.fillStyle=strip;c.fillRect(0,0,shineMask.width,shineMask.height);
-          ctx.globalCompositeOperation='screen';ctx.globalAlpha=burst*.49;
+          ctx.globalCompositeOperation='screen';ctx.globalAlpha=burst*.22;
           ctx.drawImage(shineMask,-w/2,-h/2,w,h)
         }
         ctx.restore();
@@ -413,6 +440,7 @@
     function dispose(){
       dead=true;cancelAnimationFrame(id);clearTimeout(holdTimer);
       window.removeEventListener('keydown',keys);window.removeEventListener('resize',resize);
+      document.documentElement.classList.remove('fieldGlide');
       canvas.remove()
     }
     previous=dispose;
@@ -438,7 +466,7 @@
         const max=input.bands[0].hi,low=input.bands[0].lo;
         const pool=input.watches.filter(w=>w.v<=max&&new URL(input.img(w.i),location.href).href!==winner.src);
         const grails=pool.filter(w=>w.v>=low);
-        const candidates=grails.length?grails:pool;
+        const candidates=[...new Map((grails.length?grails:pool).map(w=>[input.img(w.i),w])).values()];
         const offset=Math.floor(Math.random()*Math.max(1,candidates.length));
         others=Array.from({length:Math.min(7,candidates.length)},(_,i)=>photo(input.img(candidates[(offset+i)%candidates.length].i)));
         if(calm)others=[];
@@ -450,7 +478,10 @@
         canvas.style.pointerEvents='none';
         // Only one watch during the glide. The client now owns the moving image.
         reveal(true);canvas.style.zIndex="1";
-        document.body.style.setProperty('background-color','#180f0b','important');
+        // The client watch is above us. Keep its two opaque backdrops clear
+        // until this canvas has faded onto the matching Holding ground.
+        document.documentElement.classList.add('fieldGlide');
+        document.body.style.setProperty('background-color','#101113','important');
         setTimeout(()=>document.body.style.removeProperty('background-color'),1700);
         canvas.animate([{opacity:1},{opacity:0}],{duration:calm?160:560,fill:'forwards'}).finished.then(dispose,dispose)
       }

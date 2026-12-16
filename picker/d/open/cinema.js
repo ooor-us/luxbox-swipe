@@ -1,3 +1,6 @@
+import {SCENES,SCENE_OF} from '../../room/js/scenes.js';
+import seams from './seams.js';
+import crops from './crops.js';
 import * as T from 'three';
 import {fetchRowBox} from '../../room/js/boxes.js';
 
@@ -8,7 +11,8 @@ const gpu=new T.WebGLRenderer({alpha:true,antialias:true,premultipliedAlpha:true
 const camera=new T.PerspectiveCamera(52.844,1,.05,60);
 const plane=new T.Plane(new V(0,1,0),-.35), ray=new T.Raycaster();
 const wave={value:.3},heat={value:0},energy={value:0},pool={value:0},bend={value:0},stage={value:0};
-const uniforms={wave,heat,energy,pool,bend,stage};
+const grid={value:new T.Vector2()};
+const uniforms={grid,wave,heat,energy,pool,bend,stage};
 // Closed instances use the designer mesh. Collapse sub-pixel bevel subdivisions
 // in object space, keeping the original UVs, hard edges and silhouette.
 const shells=new WeakMap();
@@ -97,7 +101,7 @@ function finish(mat){
         float seam=1.-smoothstep(.007,.032,abs(p.y-.383+bend*(70.-sqrt(max(4900.-dot(center,center),0.)))));
         c=c*mask+amber*(face*.048+slit*(metal*.48+seam*1.6)+seam*.46*mask);
       #else
-        c+=amber*heat*exp(-length(p-vec3(.3,.72,0.))*1.6)*1.95;
+        c+=amber*heat*exp(-length(p-vec3(.3,.72,0.))*1.9)*.92*(1.-metal*.9);
       #endif
       c*=1.-smoothstep(16.,34.,length(cameraPosition-p));
       gl_FragColor=vec4(c,1.);
@@ -111,14 +115,14 @@ function groundPass(){
     vertexShader:`varying vec3 p; uniform float bend;
       void main(){p=position;p.y=-.462-bend*(70.-sqrt(max(4900.-dot(p.xz,p.xz),0.)));
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader:`varying vec3 p;uniform float wave,energy,pool;
+    fragmentShader:`varying vec3 p;uniform vec2 grid;uniform float wave,energy,pool;
       void main(){
         float d=length(p.xz),dr=d-wave;
         float fade=1.-smoothstep(16.,34.,length(cameraPosition-p));
         float inside=1.-smoothstep(-1.5,1.5,dr);
         float halo=exp(-d*d/3.24)*pool;
         float ring=energy*exp(-dr*dr/1.44)+pool*.65*exp(-abs(dr)*2.1);
-        vec2 q=abs(mod(p.xz+vec2(1.91,1.4925),vec2(3.402,2.985))-vec2(1.701,1.4925));
+        vec2 q=abs(mod(p.xz+grid+vec2(1.91,1.4925),vec2(3.402,2.985))-vec2(1.701,1.4925));
         float shadow=exp(-5.*length(max(q-vec2(1.25,1.03),0.)));
         vec3 c=vec3(.023,.018,.014)+vec3(1.,.78,.53)*(.40*exp(-d*d/39.)+.34*halo+.38*ring);
         c*=.98-.84*shadow;
@@ -137,6 +141,58 @@ export function prepare(key){
     const rest=lid.quaternion.clone(),closed=cover.quaternion.clone(),axis=new V(0,0,1);
     const copies=[],matCache=new Map();
     scene.add(hero);hero.updateMatrixWorld(true);
+    // Extend the captured room with its own repeating material beyond the photo.
+    const surface=SCENES[SCENE_OF[key]||'rubymarble'];
+    const tileMap=new T.TextureLoader().load(new URL('../../room/assets/'+surface.floor,import.meta.url).href);
+    tileMap.wrapS=tileMap.wrapT=T.RepeatWrapping;
+    tileMap.anisotropy=Math.min(4,gpu.capabilities.getMaxAnisotropy());
+    // Project the room photograph from the initial camera onto the same
+    // ground as the box. Subsequent camera poses move both in world space.
+    const roomFloor=new T.Mesh(new T.PlaneGeometry(180,180),new T.ShaderMaterial({
+      transparent:true,depthWrite:false,
+      uniforms:{
+        materialMap:{value:tileMap},tileSize:{value:surface.floorTile*2.15},
+        photo:{value:null},initial:{value:new T.Matrix4()},
+        bounds:{value:new T.Vector4()},offset:{value:new T.Vector2()},fade:{value:0}
+      },
+      vertexShader:`
+        uniform mat4 initial;
+        varying vec4 source;
+        varying vec2 floorXZ;
+        void main(){
+          vec4 world=modelMatrix*vec4(position,1.);
+          floorXZ=world.xz;
+          source=initial*world;
+          gl_Position=projectionMatrix*viewMatrix*world;
+        }`,
+      fragmentShader:`
+        uniform sampler2D photo,materialMap;
+        uniform float tileSize;
+        uniform vec4 bounds;
+        uniform vec2 offset;
+        uniform float fade;
+        varying vec4 source;
+        varying vec2 floorXZ;
+        void main(){
+          if(source.w<=0.)discard;
+          vec2 uv=((source.xy/source.w*.5+.5)-bounds.xy)/bounds.zw+offset;
+          float edge=smoothstep(0.,.18,min(uv.x,1.-uv.x));
+          float ground=smoothstep(.04,.40,uv.y)*(1.-smoothstep(.52,.78,uv.y));
+          float distanceToBox=length(floorXZ);
+          float haze=1.-smoothstep(8.,45.,distanceToBox);
+          vec3 tile=texture2D(materialMap,vec2(floorXZ.y,-floorXZ.x)/tileSize).rgb;
+          vec3 ambient=tile*(.48+.38*exp(-distanceToBox*.17));
+          float blend=.78*edge*ground*(1.-smoothstep(3.,7.,distanceToBox));
+          vec3 sand=mix(ambient,texture2D(photo,uv).rgb,blend);
+          vec2 outside=max(abs(floorXZ+vec2(.205,0.))-vec2(1.28,1.08),0.);
+          float contact=1.-.86*exp(-4.*length(outside));
+          gl_FragColor=vec4(sand*contact,haze*fade);
+        }`
+    }));
+    roomFloor.rotation.x=-Math.PI/2;
+    roomFloor.position.y=-.462;
+    roomFloor.visible=false;
+    scene.add(roomFloor);
     const field=new T.Scene(),floor=groundPass();
     field.add(floor);
     const halo=new T.Mesh(new T.CylinderGeometry(1,1,.066,192,1,true),
@@ -181,55 +237,88 @@ export function prepare(key){
       ray.setFromCamera(new T.Vector2(x*2/innerWidth-1,1-y*2/innerHeight),camera);
       const p=ray.ray.intersectPlane(plane,new V())||new V();return [p.x,p.z]
     }
+    // Measure the far endpoint in units of viewport height, independent of aspect.
+    const endCamera=new T.PerspectiveCamera(64,1,.05,60);
+    endCamera.position.fromArray(data.cam_p[430]).applyMatrix4(inv);
+    endCamera.quaternion.fromArray(data.cam_q[430]).premultiply(rot);
+    endCamera.updateMatrixWorld();
+    const xs=[];
+    for(const X of [-1.49,1.08])for(const Y of [-.45,1])for(const Z of [-1.08,1.08])
+      xs.push(new V(X,Y,Z).project(endCamera).x);
+    const fieldWidth=(Math.max(...xs)-Math.min(...xs))/2;
     function draw(ctx,time,t,choice,ox,oz,hit,home,glow,level){
       const w=innerWidth,h=innerHeight,ratio=Math.min(1.6,devicePixelRatio,Math.sqrt(1500000/w/h));
       if(gpu.domElement.width!==Math.floor(w*ratio)||gpu.domElement.height!==Math.floor(h*ratio))gpu.setSize(w*ratio,h*ratio,false);
-      const fly=smooth(.19,1.67,time);
+      // Start gently and still meet the expanding ring on its original beat.
+      const fly=smooth(.05,1.71,time)**1.55;
       const waveFrame=580+Math.min(180,Math.max(0,time-1.64)*85);
       const f=choice?980+50*smooth(0,.35,t)+51*smooth(.35,.91,t)+134*smooth(.91,1.57,t)+146*smooth(1.57,2.1,t):
         180+400*fly;
       const i=Math.floor(f)-150,u=f-Math.floor(f);
       const at=k=>T.MathUtils.lerp(data[k][i],data[k][i+1],u);
       const entry=fly,focus=smooth(.04,1.12,t),dive=smooth(1.55,2.08,t);
-      const rise=.48*Math.sin(Math.PI*entry)+focus*.42;
+      const rise=focus*.42;
       const x=choice?(choice.i-ox)*3.402:0,z=choice?(choice.j-oz)*2.985:0;
       hero.visible=!!choice||(ox===0&&oz===0);
       stage.value=smooth(.12,1.,time);
       const baseDrop=bend.value*(70-Math.sqrt(Math.max(0,4900-x*x-z*z)));
-      hero.position.set(x,rise-baseDrop,z);hero.rotation.y=.22*Math.sin(entry*Math.PI);
+      hero.position.set(x,rise-baseDrop,z);hero.rotation.y=0;
       const aperture=.075*smooth(.85,1.46,t)+1.875*smooth(1.46,1.96,t);
       lid.quaternion.copy(rest).premultiply(new Q().setFromAxisAngle(axis,aperture));
       cover.quaternion.copy(closed).premultiply(new Q().setFromAxisAngle(axis,-at('cover_a')*smooth(.64,.94,t)));
-      camera.position.fromArray(data.cam_p[i]).lerp(new V().fromArray(data.cam_p[i+1]),u).applyMatrix4(inv);
-      camera.quaternion.fromArray(data.cam_q[i]).slerp(new Q().fromArray(data.cam_q[i+1]),u).premultiply(rot);
-      // Begin at the shallower angle of the D room photograph.
+      // Bypass the authored push-in. Interpolate the two endpoint poses only.
+      const a=choice?i:30,b=choice?i+1:430,k=choice?u:entry;
+      camera.position.fromArray(data.cam_p[a]).lerp(new V().fromArray(data.cam_p[b]),k).applyMatrix4(inv);
+      camera.quaternion.fromArray(data.cam_q[a]).slerp(new Q().fromArray(data.cam_q[b]),k).premultiply(rot);
       camera.position.y-=1.20*(1-entry);
       camera.aspect=w/h;
-      const fit=home?.height||h*.27;
-      camera.fov=T.MathUtils.lerp(2*Math.atan(1.01*h/(fit*8.15))*180/Math.PI,52.844,entry)-focus*Math.min(12,Math.max(-17,(w/h-.68)*26));
+      // End at a fixed field lens. Ease the focus lens back in after selection.
+      const fieldFov=64;
+      camera.fov=T.MathUtils.lerp(fieldFov,52.844,focus)-focus*Math.min(12,Math.max(-17,(w/h-.68)*26));
+      // Fit the projected box as the viewing angle changes, including the lid.
+      if(entry<1&&!choice){
+        camera.updateProjectionMatrix();camera.updateMatrixWorld();
+        const corners=[];
+        for(const X of [-1.49,1.08])for(const Y of [-.45,1])for(const Z of [-1.08,1.08])
+          corners.push(point(X,Y,Z)[0]);
+        const actual=Math.max(...corners)-Math.min(...corners);
+        const target=T.MathUtils.lerp(home?.width||h*.28,fieldWidth*h,entry);
+        camera.fov=2*Math.atan(Math.tan(fieldFov*Math.PI/360)*actual/target)*180/Math.PI;
+      }
       camera.updateProjectionMatrix();camera.updateMatrixWorld();
       const p=new V(-.15,.28+rise+.38*smooth(1.28,1.79,t),0).project(camera);
       camera.projectionMatrix.elements[8]+=p.x-((home?.x??w/2)*2/w-1)*(1-entry);
-      camera.projectionMatrix.elements[9]+=p.y-(1-(home?.y??h/2)*2/h)*(1-entry)-.16*Math.sin(entry*Math.PI);
+      camera.projectionMatrix.elements[9]+=p.y-(1-(home?.y??h/2)*2/h)*(1-entry);
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       const fi=Math.floor(waveFrame)-150;
       const sample=k=>T.MathUtils.lerp(data[k][fi],data[k][fi+1],waveFrame%1);
+      grid.value.set((ox%1)*3.402,(oz%1)*2.985);
       wave.value=sample('R');energy.value=sample('ring_e')/12;
       pool.value=sample('halo_e')/25;bend.value=sample('sphere');
       heat.value=(.48+level*.105)*smooth(.88,1.68,t);
       halo.visible=pool.value>0;halo.scale.set(wave.value,1,wave.value);
       halo.position.y=.395;halo.material.opacity=pool.value*.88;
       ctx.fillStyle='#0c0908';ctx.fillRect(0,0,w,h);
-      if(home&&time<1.38){
-        const [a,b,W,H]=home.bounds;
-        ctx.save();ctx.globalAlpha=1-smooth(.23,1.36,time);
-        const zoom=1+.09*entry;
-        ctx.drawImage(home.bg,home.x+(a-home.x)*zoom,home.y+(b-home.y)*zoom-H*.17*entry,W*zoom,H*zoom);
-        ctx.restore();
-        const shade=ctx.createLinearGradient(0,b,0,b+H);
-        shade.addColorStop(0,'#0c0908');shade.addColorStop(.29,'#0c090800');
-        shade.addColorStop(.56,'#0c090830');shade.addColorStop(.94,'#0c0908');
-        ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
+      const room=roomFloor.material.uniforms;
+      const sandOpacity=1-smooth(.39,1.42,time);
+      roomFloor.visible=!!home&&sandOpacity>0&&!choice;
+      if(roomFloor.visible){
+        if(!room.photo.value||room.photo.value.image!==home.bg||time===0){
+          const [a,b,W,H]=home.bounds;
+          room.photo.value?.dispose();
+          room.photo.value=new T.CanvasTexture(home.bg);
+          room.initial.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+          room.bounds.value.set(a/w,1-(b+H)/h,W/w,H/h);
+          // The photographed floor marking sits behind the original box.
+          // Register its centre to the footprint once, before the camera rises.
+          const [px,py]=point(-.205,-.462,0);
+          home.floorOffset=new T.Vector2((home.x-px)/W,(py-home.y+home.height*.12)/H);
+        }
+        room.offset.value.copy(home.floorOffset).multiplyScalar(smooth(0,.46,time));
+        room.fade.value=sandOpacity;
+      }else if(room.photo.value){
+        room.photo.value.dispose();
+        room.photo.value=null;
       }
       const [cx,cy]=point(0,-.46,0);
       glow(cx,cy,h*.83,'#b17f4b',(.14+.24*focus)*entry,.69);
@@ -261,10 +350,11 @@ export function prepare(key){
         glow(cx,cy,h*.245,'#000000',.64*(1-entry)*(1-entry),.23);
         gpu.render(scene,camera);ctx.drawImage(gpu.domElement,0,0,w,h);
       }
-      // Register the original portrait simulation to the projected seam as
-      // the web camera tilts. The emitter moves into the tray as the lid lifts.
-      emitterY=T.MathUtils.lerp(point(x+1.12,rise+.39,z)[1],point(x,rise+.59,z)[1],smooth(1.43,1.91,t))/h;
-      return {latch:point(x+1.12,rise+.39,z),left:point(x+1.1,rise+.39,z+1.04),right:point(x+1.1,rise+.39,z-1.04),core:point(x,rise+.56,z),dive}
+      const y=rise-baseDrop+.395;
+      const pose={latch:point(x+1.08,y,z),left:point(x+1.08,y,z+1.04),right:point(x+1.08,y,z-1.04),core:point(x,rise+.56,z),dive};
+      const {left,right,latch}=pose;
+      fx.rim.value.set(latch[0],h-latch[1],right[0]-left[0],left[1]-right[1]);
+      return pose
     }
     // Warm shader variants while this room is still on screen.
     if(gpu.compileAsync){
@@ -281,32 +371,62 @@ const spans={mist:[52,49],dust:[93,16],fly:[93,44],linger:[97,51]};
 const fxScene=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,1);
 const black=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);
 black.needsUpdate=true;
-let emitterY=.5;
-// Vertical registration marks from the V8 mist plates, every third frame.
-const mistY=[.569,.570,.574,.572,.540,.495,.472,.466,.471,.491,.525,.569,.617,.665,.712,.765,.802];
-const fx={mistOffset:{value:0}};
+const fx={rim:{value:new T.Vector4()},viewport:{value:new T.Vector2()},
+  sourceA:{value:new T.Vector4()},sourceB:{value:new T.Vector4()},opening:{value:0}};
 for(const name of Object.keys(spans)){
-  for(const suffix of ['A','B'])fx[name+suffix]={value:black};
+  for(const suffix of ['A','B']){
+    fx[name+suffix]={value:black};
+    fx[name+suffix+'Rect']={value:new T.Vector4(0,0,780,1688)};
+  }
   fx[name+'K']={value:new T.Vector2()};
 }
 fx.fit={value:new T.Vector2()};fx.zoom={value:1};fx.ink={value:0};
 const layers=Object.keys(spans).map(name=>`
   uniform sampler2D ${name}A,${name}B;
+  uniform vec4 ${name}ARect,${name}BRect;
   uniform vec2 ${name}K;`).join('');
 const fxMaterial=new T.ShaderMaterial({uniforms:fx,depthWrite:false,depthTest:false,
  vertexShader:`varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:`varying vec2 coord;uniform vec2 fit;uniform float zoom,ink,mistOffset;
+ fragmentShader:`varying vec2 coord;uniform vec2 fit;uniform float zoom,ink,opening;
+ uniform vec4 rim,sourceA,sourceB;
+ uniform vec2 viewport;
  ${layers}
- vec3 samplePair(sampler2D a,sampler2D b,vec2 k,vec2 uv){
+ vec3 readPlate(sampler2D plate,vec4 rect,vec2 uv){
+   return texture2D(plate,(uv*vec2(780.,1688.)-rect.xy)/rect.zw).rgb;
+ }
+ vec3 mistFrame(sampler2D plate,vec4 rect,vec4 src,vec2 local){
+   vec2 gate=src.xy+mat2(src.zw,-src.w,src.z)*local;
+   vec2 uv=gate/vec2(780.,1688.);
+   float edge=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
+   return readPlate(plate,rect,uv)*smoothstep(0.,.08,edge);
+ }
+ vec3 samplePair(sampler2D a,sampler2D b,vec4 ra,vec4 rb,vec2 k,vec2 uv){
    if(k.y<=0.||max(abs(uv.x-.5),abs(uv.y-.5))>.5)return vec3(0.);
    float crop=1.-smoothstep(.32,.498,max(abs(uv.x-.5),abs(uv.y-.5)));
-   return mix(texture2D(a,uv).rgb,texture2D(b,uv).rgb,k.x)*k.y*crop;
+   return mix(readPlate(a,ra,uv),readPlate(b,rb,uv),k.x)*k.y*crop;
  }
  void main(){
    vec2 screenUV=(coord-.5)*fit+.5;
    vec2 tray=(screenUV-.5)/zoom+.5;
-   vec3 m=samplePair(mistA,mistB,mistK,tray+vec2(0.,mistOffset));
-   vec3 c=samplePair(dustA,dustB,dustK,tray)+samplePair(flyA,flyB,flyK,screenUV)+samplePair(lingerA,lingerB,lingerK,tray);
+   // Rotate and scale each sample BEFORE blending. Local +Y points into the tray.
+   vec2 delta=coord*viewport-rim.xy;
+   vec2 local=vec2(dot(delta,rim.zw),dot(delta,vec2(-rim.w,rim.z)))/max(1.,dot(rim.zw,rim.zw));
+   float side=1.-smoothstep(.45,.505,abs(local.x));
+   // Retain the bright core and let the soft simulated plume spill forward.
+   float slit=1.-smoothstep(.008,.028,abs(local.y));
+   float plume=(1.-smoothstep(.012,.14,abs(local.y)))*smoothstep(-.13,-.018,local.y);
+   slit=max(slit,plume*.65);
+   float clasp=smoothstep(.073,.094,abs(local.x));
+   float trayMask=smoothstep(-.012,.013,local.y);
+   float mask=side*mix(slit*clasp,trayMask,opening);
+   vec3 m=vec3(0.);
+   if(mistK.y>0. && mask>0.)
+     m=mix(mistFrame(mistA,mistARect,sourceA,local),mistFrame(mistB,mistBRect,sourceB,local),mistK.x)*mistK.y*mask;
+   vec3 c=samplePair(dustA,dustB,dustARect,dustBRect,dustK,tray)
+         +samplePair(flyA,flyB,flyARect,flyBRect,flyK,screenUV)
+         +samplePair(lingerA,lingerB,lingerARect,lingerBRect,lingerK,tray);
+   // Compress only the dense seam so individual gold threads remain visible.
+   m/=1.+.42*m.r*(1.-opening);
    float shade=1.-exp(-ink*max(c.x,max(c.y,c.z)));
    vec3 light=1.-exp(-(m+c));
    vec3 outColor=pow(max(light,vec3(0.)),vec3(.4545));
@@ -316,7 +436,11 @@ fxScene.add(new T.Mesh(new T.PlaneGeometry(2,2),fxMaterial));
 const textures=new Map();
 export function sparkles(ctx,plates,time,tier){
   const fr=time*30,t=time+6.78333333333;
-  if(fr<51||fr>=148)return;
+  if(fr<51)return;
+  if(fr>=148){
+    for(const tx of textures.values())tx.dispose();
+    textures.clear();return
+  }
   const live=new Set();
   function texture(im){
     if(!im)return black;
@@ -332,20 +456,29 @@ export function sparkles(ctx,plates,time,tier){
     if(t>=stamp-.025)breath+=amp*(t<stamp?smooth(stamp-.025,stamp,t):Math.exp(-(t-stamp)/.055));
   const hush=t<9.06?1:.85+.15*Math.exp(-(t-9.06)/.20);
   const env=T.MathUtils.lerp((.9+.1*Math.min(1,breath))*hush,1,smooth(9.74,9.84,t));
-  const gain={mist:7.8*env,dust:1-smooth(10,10.25,t),fly:3.2*smooth(9.86,9.96,t),linger:1-smooth(11.3,11.66,t)};
+  const gain={mist:(5.2-2.6*smooth(2.42,2.95,time))*env,dust:1-smooth(10,10.25,t),fly:3.2*smooth(9.86,9.96,t),linger:1-smooth(11.3,11.66,t)};
   for(const [name,[start,length]] of Object.entries(spans)){
     const n=fr-start,i=Math.max(0,Math.floor(n)),ids=plates[name],edge=Math.max(0,Math.min(1,n+1,length-n));
-    const a=ids[i]||ids[i-1]||ids[i+1],b=ids[i+1]||a;
-    fx[name+'A'].value=texture(a);fx[name+'B'].value=texture(b);
+    if(!edge||!gain[name]){
+      fx[name+'A'].value=fx[name+'B'].value=black;
+      fx[name+'K'].value.set(0,0);continue
+    }
+    const a=ids[i]?i:ids[i-1]?i-1:ids[i+1]?i+1:i,b=ids[i+1]?i+1:a;
+    fx[name+'ARect'].value.fromArray(crops[name][a]);
+    fx[name+'BRect'].value.fromArray(crops[name][b]);
+    fx[name+'A'].value=texture(ids[a]);fx[name+'B'].value=texture(ids[b]);
     fx[name+'K'].value.set(Math.max(0,n-i),edge*gain[name]*[.095,.16,.28,.4,.65,1][tier]);
   }
   for(const [im,tx] of textures)if(!live.has(im)){tx.dispose();textures.delete(im)}
   const w=innerWidth,h=innerHeight,span=Math.max(w,h*.55);
   fx.fit.value.set(w/span,h/span*585/1266);
   fx.zoom.value=T.MathUtils.lerp(Math.min(1,h*.69/span),1.08,smooth(9.72,10.46,t));
-  const track=T.MathUtils.clamp((fr-52)/3,0,15.999),index=Math.floor(track);
-  const sourceY=T.MathUtils.lerp(mistY[index],mistY[index+1],track-index);
-  fx.mistOffset.value=(emitterY-.5)*fx.fit.value.y/fx.zoom.value+.5-sourceY;
+  fx.viewport.value.set(w,h);
+  fx.opening.value=smooth(2.40,2.95,time);
+  for(const [offset,key] of [[0,'sourceA'],[1,'sourceB']]){
+    const [x0,y0,x,y,x1,y1]=seams[T.MathUtils.clamp(Math.floor(fr)-52+offset,0,48)];
+    fx[key].value.set(x,1688-y,x1-x0,y0-y1);
+  }
   fx.ink.value=.5;
   gpu.render(fxScene,screen);ctx.drawImage(gpu.domElement,0,0,w,h)
 }
